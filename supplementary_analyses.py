@@ -87,11 +87,11 @@ def device_order(data, raw_dir):
         if item.metric_label not in ("STMF", "MTMF"):
             continue
         a, b = paper.paired_vectors(data, item.filename_a, item.filename_b, item.metric_column)
-        diff = a - b
+        diff = (a - b).round(2)
         x, y = (diff[diff.index.isin(groups[d])] for d in ("tobii", "webgazer"))
         rows.append({"TC": item.contrast, "Metric": item.metric_label, "Difference, infrared first": f"{x.mean():.2f} (n = {len(x)})",
                      "Difference, webcam first": f"{y.mean():.2f} (n = {len(y)})",
-                     "p (Mann-Whitney, uncorrected)": f"{stats.mannwhitneyu(x, y).pvalue:.3f}"})
+                     "p (Mann-Whitney, uncorrected)": f"{stats.mannwhitneyu(x, y, method=stats.PermutationMethod(n_resamples=np.inf)).pvalue:.3f}"})
     return "\n".join(text) + "\n" + markdown(rows)
 
 
@@ -125,7 +125,10 @@ def main(argv=None):
 
 p values are uncorrected.
 
-## 2. Order of the devices
+## 2. Device order inferred from the supplied recording start fields
+
+These groups reflect the timestamps in this data release. The original acquisition order
+and allocation procedure need independent verification before interpreting order effects.
 
 {device_order(data, args.raw_dir)}
 

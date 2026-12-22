@@ -4,20 +4,19 @@ Analyzing experimental data comparing the performance of professional eyetracker
 ## Authors
 Publication Name: Comparing Infrared and Webcam Eye Tracking for User Behavior Mining in Office Contexts
 Journal: WIP
-DOI: WIP
-
-- [Manuel García-Romero](https://scholar.google.com/citations?hl=es&user=eu0urvcAAAAJ)
-- [Antonio Martínez-Rojas](https://scholar.google.com/citations?user=qhMxtwMAAAAJ&hl=es&oi=ao)
-- [Andrés Jiménez Ramírez](https://scholar.google.com/citations?user=qxRi-4gAAAAJ&hl=es&oi=ao)
-- [José González Enríquez](https://scholar.google.com/citations?user=uMfdKyEAAAAJ&hl=es&oi=ao)
+DOI: https://doi.org/10.5281/zenodo.25546649
+- [Manuel García-Romero](https://scholar.google.com/citations?hl=es&user=eu0urvcAAAAJ)(https://orcid.org/0000-0003-2113-3497)
+- [Antonio Martínez-Rojas](https://scholar.google.com/citations?user=qhMxtwMAAAAJ&hl=es&oi=ao)(https://orcid.org/0000-0002-2782-9893)
+- [Andrés Jiménez Ramírez](https://scholar.google.com/citations?user=qxRi-4gAAAAJ&hl=es&oi=ao)(https://orcid.org/0000-0001-8657-992X)
+- [José González Enríquez](https://scholar.google.com/citations?user=uMfdKyEAAAAJ&hl=es&oi=ao)(https://orcid.org/0000-0002-2631-5890)
 
 ## Reproducibility
 
-These steps regenerate every table and figure of SQ1 to SQ4 from the raw recordings. Run all the commands from the root of this repository, in this order. The installation takes about one minute and the whole analysis (steps 4 to 8) about one more on a desktop computer. No GPU, eye tracker or LaTeX installation is needed.
+Steps 1–8 reproduce the reference analysis of SQ1–SQ4 from raw recordings. Run the commands from the repository root in order. No GPU or eye tracker is required. Only the historical SQ5 plots in step 8 require LaTeX, Ghostscript and dvipng.
 
 ### Step 1. Get the code
 
-You need [Git](https://git-scm.com/) and Python 3.10. These steps were tested with that version on Windows 10 and Linux (Debian). Use `git clone` and not the ZIP download: step 9 compares your results with the committed ones through Git.
+You need [Git](https://git-scm.com/) and Python 3.10. These steps were tested with that version on Windows 10 and Linux (Debian). Record the branch, commit and data release used for a comparison.
 
 ```bash
 git clone https://github.com/RPA-US/eyetracking-benchmarking.git
@@ -26,7 +25,7 @@ cd eyetracking-benchmarking
 
 ### Step 2. Get the data
 
-Download the dataset from Zenodo (<https://doi.org/10.5281/zenodo.19442493>), extract it, and place the `raw_data` folder **next to** the repository, not inside it:
+Download the dataset from Zenodo (<https://doi.org/10.5281/zenodo.25546649>), extract it, and place the `raw_data` folder **next to** the repository, not inside it:
 
 ```
 <any folder>/
@@ -71,10 +70,10 @@ python -m pip install -r requirements.txt
 ### Step 4. Raw recordings to UB logs
 
 ```bash
-python -m preprocessing.run_preprocessing
+python -m preprocessing.run_preprocessing --jobs 3
 ```
 
-- **What it does:** UBGI detects the gaze fixations of each recording (I-DT, 1 degree of visual angle, minimum duration of 100 ms) and interleaves them with the UI events.
+- **What it does:** UBGI detects fixation clusters (I-DT, 1 degree of visual angle) and interleaves them with UI events. The nominal 100 ms minimum uses six rows at 60 Hz or three at 30 Hz. The reference code can count missing positions toward this minimum.
 - **Output:** `preprocessing/output/preprocessed_data/<subject>/<SQn>_<recording>.csv`, one row per UI event or fixation.
 - **Expected:** the first line says `140 recordings` and the last one `140 UB logs written to ..., 0 recordings not processed`. Two `NO GAZE` messages (S3 and S4, infrared, 90 cm) are normal: the device recorded no valid sample there.
 
@@ -104,7 +103,7 @@ python results.py
 python statistics.py
 ```
 
-- **What it does:** compares both devices with an exact Wilcoxon signed-rank test per test case and metric, with Holm correction within each SQ, 95% confidence intervals and the rank-biserial correlation.
+- **What it does:** compares both devices with an exact Wilcoxon signed-rank test per case and metric, Holm correction within each SQ, pointwise 95% t intervals for means and rank-biserial correlations. Paired differences are rounded to the source precision of 0.01 before assigning ranks to tied values.
 - **Output:** four files in `paper_results/tables/`, listed below.
 - **Expected:** `17 comparisons -> ...`.
 
@@ -113,10 +112,10 @@ python statistics.py
 ```bash
 python plots.py
 python statisticals_plots.py
+python plots_questionnaire.py
 ```
 - **Output:** 11 PNG files in `paper_results/figs/`, 7 from the first command and 4 from the second. Both read the table written in step 7.
-
-```
+- The third command writes 11 historical JPG panels to `paper_results/figs/figs_questionnaire/`. It uses manually entered percentages and counts.
 
 ### Where each result of the paper is
 
@@ -133,21 +132,20 @@ The prefix `RQn` in the name of a figure stands for SQn.
 | SQ4 (TC7) | `figs/RQ4_TC7_MTMF.png` | `plots.py` |
 | SQ1 to SQ4, paired differences | `figs/RQ1_paired_differences.png` ... `figs/RQ4_paired_differences.png` | `statisticals_plots.py` |
 
-SQ5 is a questionnaire, so it does not come from the recordings. `plots_questionnaire.py` draws its figures in `output/figs_questionnaire/` from the percentages typed in the script. It is the only script that needs [LaTeX](https://miktex.org/download), [ghostscript](https://ghostscript.com/) and [dvipng](https://www.nongnu.org/dvipng/).
-
 ### Optional A. Supplementary analyses
 
-Infrared data at 30 Hz (the same sampling rate of the webcam), order of the devices and sensitivity of the design. Run steps 4 to 6 first; these commands take less than one minute:
+After steps 4–6, reduce infrared data to a nominal 30 Hz, derive device order from recording times and simulate design sensitivity.
 
 ```bash
-python -m preprocessing.run_preprocessing --tobii-step 2 --only tobii --out-dir preprocessing/output/tobii_30hz/preprocessed_data
+python -m preprocessing.run_preprocessing --jobs 3 --tobii-step 2 --only tobii --out-dir preprocessing/output/tobii_30hz/preprocessed_data
 python metrics.py --in-dir preprocessing/output/tobii_30hz/preprocessed_data --out-dir preprocessing/output/tobii_30hz/postprocessed_data
 python results.py --in-dir preprocessing/output/tobii_30hz/postprocessed_data --out-file preprocessing/output/tobii_30hz/combined_data.csv
 python supplementary_analyses.py
 ```
 
-- **Output:** `paper_results/tables/supplementary_analyses.md`. The command of step 9 also checks this file.
-- **Expected:** the first command writes 68 of the 70 UB logs and reports two as `FAILED` (S1 and S9, infrared, 90 cm): with half of the samples they have no fixations left. This does not affect the result, because TC6 is not part of the 30 Hz analysis.
+- **Output:** `paper_results/tables/supplementary_analyses.md`, with unadjusted p values.
+- Check the preprocessing summary before continuing. In the local run 68 of 70 infrared recordings produced logs. S1 and S9 failed in TC6 at 90 cm. The rate analysis excludes TC6 in full and uses ten complete pairs for each remaining comparison. Investigate any other failures or stale files before calculating statistics.
+- Device order in this output comes only from the recording start fields of the supplied files. Check the original session records before using it as an allocation variable.
 
 
 ## Project Structure
@@ -157,8 +155,7 @@ python supplementary_analyses.py
 - `metrics.py`, `results.py`, `statistics.py`, `plots.py`, `statisticals_plots.py`: steps 5 to 8 of [Reproducibility](#reproducibility).
 - `settings.py`: screen and visual angle (1 degree, for both the fixation detection and the AOI margin).
 - `data/combined_data.csv`: metrics of every recording. `paper_results/`: tables and figures.
-- `tests/`, `data/data_collection/`: files of the experiment.
 
-## License
+## Acknowledgments
 
 This research was supported by the MERIS project PID2025-168494OB-C31 funded by MICIU/AEI/10.13039/501100011033.

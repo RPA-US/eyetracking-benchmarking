@@ -11,7 +11,7 @@ import datetime
 
 # font = {'family': 'serif', 'serif': ['Times New Roman'], 'weight': 'normal', 'size': 16}
 
-os.makedirs('output/figs_questionnaire', exist_ok=True)
+os.makedirs('paper_results/figs/figs_questionnaire', exist_ok=True)
 
 
 def apply_texture_bars(bars, hatches=("///", "xxx")):
@@ -75,7 +75,7 @@ ax.set_title(r'a)', fontsize=20, color='black', pad=1, loc='left')
 
 ax.legend(labels, loc='upper center', bbox_to_anchor=(0.5, 0), fontsize=11, frameon=True, fancybox=True)
 plt.tight_layout(pad=0.1)
-plt.savefig('output/figs_questionnaire/1a_KnowUse_Infrared.jpg', dpi=300, bbox_inches='tight')
+plt.savefig('paper_results/figs/figs_questionnaire/1a_KnowUse_Infrared.jpg', dpi=300, bbox_inches='tight')
 
 
 #1b Know and day-to-day use of Webcam Device
@@ -105,7 +105,7 @@ for autotext in autotexts:
 ax.set_title(r'b)', fontsize=20, color='black', pad=1, loc='left')
 ax.legend(labels, loc='upper center', bbox_to_anchor=(0.5, 0), fontsize=11, frameon=True, fancybox=True)
 plt.tight_layout(pad=0.1)
-plt.savefig('output/figs_questionnaire/1b_KnowUse_Webcam.jpg', dpi=300, bbox_inches='tight')
+plt.savefig('paper_results/figs/figs_questionnaire/1b_KnowUse_Webcam.jpg', dpi=300, bbox_inches='tight')
 
 
 
@@ -136,7 +136,7 @@ for autotext in autotexts:
 ax.set_title(r'a)', fontsize=20, color='black', pad=1, loc='left')
 ax.legend(labels, loc='upper center', bbox_to_anchor=(0.5, 0), fontsize=11, frameon=True, fancybox=True)
 plt.tight_layout(pad=0.1)
-plt.savefig('output/figs_questionnaire/2a_Fatigue_Infrared.jpg', dpi=300, bbox_inches='tight')
+plt.savefig('paper_results/figs/figs_questionnaire/2a_Fatigue_Infrared.jpg', dpi=300, bbox_inches='tight')
 
 #2b Fatigue feeling Webcam Device
 labels = ["Yes.", "No."]
@@ -166,7 +166,7 @@ ax.set_title(r'b)', fontsize=20, color='black', pad=1, loc='left')
 
 ax.legend(labels, loc='upper center', bbox_to_anchor=(0.5, 0), fontsize=11, frameon=True, fancybox=True)
 plt.tight_layout(pad=0.1)
-plt.savefig('output/figs_questionnaire/2b_Fatigue_Webcam.jpg', dpi=300, bbox_inches='tight')
+plt.savefig('paper_results/figs/figs_questionnaire/2b_Fatigue_Webcam.jpg', dpi=300, bbox_inches='tight')
 
 
 
@@ -198,7 +198,7 @@ ax.set_title(r'a)', fontsize=20, color='black', pad=1, loc='left')
 
 ax.legend(labels, loc='upper center', bbox_to_anchor=(0.5, 0), fontsize=11, frameon=True, fancybox=True)
 plt.tight_layout(pad=0.1)
-plt.savefig('output/figs_questionnaire/3a_Concentration_Infrared.jpg', dpi=300, bbox_inches='tight')
+plt.savefig('paper_results/figs/figs_questionnaire/3a_Concentration_Infrared.jpg', dpi=300, bbox_inches='tight')
 
 
 #3b Concentration Level Webcam Device
@@ -229,7 +229,7 @@ ax.set_title(r'b)', fontsize=20, color='black', pad=1, loc='left')
 
 ax.legend(labels, loc='upper center', bbox_to_anchor=(0.5, 0), fontsize=11, frameon=True, fancybox=True)
 plt.tight_layout(pad=0.1)
-plt.savefig('output/figs_questionnaire/3b_Concentration_Webcam.jpg', dpi=300, bbox_inches='tight')
+plt.savefig('paper_results/figs/figs_questionnaire/3b_Concentration_Webcam.jpg', dpi=300, bbox_inches='tight')
 
 
 
@@ -262,7 +262,7 @@ ax.set_title(r'a)', fontsize=20, color='black', pad=1, loc='left')
 
 ax.legend(labels, loc='upper center', bbox_to_anchor=(0.5, 0), fontsize=11, frameon=True, fancybox=True)
 plt.tight_layout(pad=0.1)
-plt.savefig('output/figs_questionnaire/4a_Privacy_Infrared.jpg', dpi=300, bbox_inches='tight')
+plt.savefig('paper_results/figs/figs_questionnaire/4a_Privacy_Infrared.jpg', dpi=300, bbox_inches='tight')
 
 #4b Privacy Threat Infrared Device
 labels = ["Yes.", "No.", "Do not Know/Maybe."]
@@ -292,7 +292,7 @@ for autotext in autotexts:
 ax.set_title(r'b)', fontsize=20, color='black', pad=1, loc='left')
 ax.legend(labels, loc='upper center', bbox_to_anchor=(0.5, 0), fontsize=11, frameon=True, fancybox=True)
 plt.tight_layout(pad=0.1)
-plt.savefig('output/figs_questionnaire/4b_Privacy_Webcam.jpg', dpi=300, bbox_inches='tight')
+plt.savefig('paper_results/figs/figs_questionnaire/4b_Privacy_Webcam.jpg', dpi=300, bbox_inches='tight')
 
 
 #5 Intrusiveness Sense after Experiment
@@ -323,7 +323,7 @@ for autotext in autotexts:
 
 ax.legend(labels, loc='upper center', bbox_to_anchor=(0.5, 0), fontsize=12, frameon=True, fancybox=True)
 plt.tight_layout(pad=0.1)
-plt.savefig('output/figs_questionnaire/5_Intrusiveness_Sense.jpg', dpi=300, bbox_inches='tight')
+plt.savefig('paper_results/figs/figs_questionnaire/5_Intrusiveness_Sense.jpg', dpi=300, bbox_inches='tight')
 
 
 #6a Symtoms Infrared Device
@@ -345,12 +345,13 @@ for bar, hatch in zip(bars, hatches):
 ax.set_yticks(y_pos)
 ax.set_yticklabels(labels)
 ax.set_xlabel("Number of Participants", fontsize=16)
-ax.set_xticks(np.arange(0, max(sizes) + 1, 1))
+ax.set_xlim(0, 10)
+ax.set_xticks(np.arange(0, 11, 1))
 ax.set_title(r'a) Symptoms after experiment with \textbf{Infrared device}', fontsize=16, pad=8)
 # ax.set_title(r'a)', fontsize=20, color='black', pad=1, loc='left')
 
 plt.tight_layout(pad=0.5)
-plt.savefig('output/figs_questionnaire/6a_symptoms_infrared.jpg', dpi=300, bbox_inches='tight')
+plt.savefig('paper_results/figs/figs_questionnaire/6a_symptoms_infrared.jpg', dpi=300, bbox_inches='tight')
 
 #6b Symtoms Webcam Device
 
@@ -371,7 +372,8 @@ for bar, hatch in zip(bars, hatches):
 ax.set_yticks(y_pos)
 ax.set_yticklabels(labels)
 ax.set_xlabel("Number of Participants", fontsize=16)
-ax.set_xticks(np.arange(0, max(sizes) + 1, 1))
+ax.set_xlim(0, 10)
+ax.set_xticks(np.arange(0, 11, 1))
 ax.set_title(r'b) Symptoms after experiment with \textbf{Webcam device}', fontsize=16, pad=8)
 plt.tight_layout(pad=0.5)
-plt.savefig('output/figs_questionnaire/6b_symptoms_webcam.jpg', dpi=300, bbox_inches='tight')
+plt.savefig('paper_results/figs/figs_questionnaire/6b_symptoms_webcam.jpg', dpi=300, bbox_inches='tight')

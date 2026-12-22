@@ -96,7 +96,9 @@ def rank_biserial_from_diffs(diffs):
 
 
 def paired_wilcoxon(a, b):
-    diffs = np.asarray(a, dtype=float) - np.asarray(b, dtype=float)
+    # results.py stores metrics to hundredths. Restore that precision after
+    # subtraction so equal absolute differences get the same signed rank.
+    diffs = np.round(np.asarray(a, dtype=float) - np.asarray(b, dtype=float), 2)
     diffs = diffs[~np.isnan(diffs)]
     diffs = diffs[diffs != 0]
     if diffs.size == 0:
@@ -208,16 +210,18 @@ def bold(text, condition):
 
 
 def build_paired_tex(results):
-    lines = [r"""\begin{table*}[t]
+    lines = [r"""\begin{table}[!p]
 \centering
-\caption{Paired comparisons between the infrared device (Tobii Pro Spark) and the webcam-based software (WebGazer.js). $n$ = Participants with valid data for both devices. CI = 95\% Confidence Interval. $\Delta$ = Paired difference between conditions. $W$ = Wilcoxon signed-rank test statistic. $p$ = Holm-adjusted $p$-values within each research question (significance level at $\alpha = 0.05$). $r$ = Rank-biserial correlation used as a measure of effect size. The best results between Infrared Device [CI] and Webcam Device [CI] are highlighted in bold.}
-\vspace{0.5cm}
+\caption{Reference analysis. Means and pointwise 95\% confidence intervals for $n$ paired participants. $\Delta$ is infrared minus webcam, in percentage points or pixels (MAE). Bold indicates the higher mean for coverage and matching, or the lower mean for MAE. $W$ is the signed-rank statistic, $p$ is adjusted by Holm within each SQ and $r$ is the rank-biserial correlation.}
+\setlength{\tabcolsep}{3pt}
+\medskip
+\renewcommand{\arraystretch}{1.2}
 \label{tab:paired_results}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{llccccccc}
 \hline
-SQx-TCx & Metric & $n$ & Infrared Device (CI) & Webcam Device (CI) & $\Delta$ (CI) & $W$ & $p$-value & $r$ \\
-\hline"""]
+SQ--TC & Metric & $n$ & Infrared & Webcam & $\Delta$ & $W$ & $p$ & $r$ \\
+\hline\noalign{\vskip 6pt}"""]
     previous = None
     for _, row in results.iterrows():
         if row["contrast"] != previous:
@@ -226,15 +230,17 @@ SQx-TCx & Metric & $n$ & Infrared Device (CI) & Webcam Device (CI) & $\Delta$ (C
         best_a, best_b = better_device(row)
         cells = [f"{row['family']}-{row['contrast']}", row["metric"], str(row["n_pairs"])]
         for prefix, best in (("condition_a", best_a), ("condition_b", best_b), ("paired_difference", False)):
-            cells.append(bold(format_ci(row[f"{prefix}_mean"], row[f"{prefix}_ci95_low"], row[f"{prefix}_ci95_high"]), best))
+            mean = bold(f"{row[f'{prefix}_mean']:.2f}", best)
+            lo, hi = row[f"{prefix}_ci95_low"], row[f"{prefix}_ci95_high"]
+            cells.append(r"\shortstack{" + mean + r" \\ {\small [" + f"{lo:.2f}, {hi:.2f}" + r"]}}")
         p = "$<$0.001" if row["p_value_holm"] < 0.0005 else f"{row['p_value_holm']:.3f}"
         cells += [f"{row['statistic']:g}", p, f"{row['effect_size_value']:.2f}"]
-        lines.append(" & ".join(cells) + r" \\")
+        lines.append(" & ".join(cells) + r" \\[4pt]")
     lines.append(r"""
 \hline
 \end{tabular}%
 }
-\end{table*}""")
+\end{table}""")
     return "\n".join(lines) + "\n"
 
 
