@@ -125,7 +125,7 @@ Steps 6 to 8 overwrite the files that come with the repository, so Git shows whe
 git diff --ignore-cr-at-eol --exit-code -- data/combined_data.csv paper_results/tables
 ```
 
-**No output means that every value is identical.** Otherwise, Git prints the lines that differ. `git status` may list the figures as modified even when they look the same, because the compression of the PNG files depends on the installed libraries. To go back to the files of the repository:
+**No output means that every value is identical.** Otherwise, Git prints the lines that differ. `git status` may list the figures as modified even when they show the same values: the compression of the PNG files depends on the installed libraries, and the text is drawn with another font (STIX) if Times New Roman is not installed, which is common on Linux. To go back to the files of the repository:
 
 ```bash
 git checkout -- data/combined_data.csv paper_results
