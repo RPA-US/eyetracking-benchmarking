@@ -82,9 +82,9 @@ Result of `verify_preprocessing` on the 141 published files:
 | --- | ---: | ---: | --- |
 | identical | 45 | 13 | every cell is written the same |
 | identical values | 12 | 2 | same values; some floats are written differently (`943` / `943.0`, last decimal) because the published files were re-saved with pandas when they were anonymised |
-| random Y offset | 0 | 47 | everything is the same except the Y of the fixations (below) |
-| different | 11 | 7 | explained file by file below |
-| not generated | 3 | 1 | explained below |
+| random Y offset | 0 | 50 | everything is the same except the Y of the fixations (below) |
+| different | 11 | 5 | explained file by file below |
+| not generated | 3 | 0 | explained below |
 
 The first column (row number) and `typed_word` (replaced when the data were
 anonymised) are not compared. The `tobii_gazedata.csv` regenerated in step (1)
@@ -102,7 +102,7 @@ With `g` the regenerated value and `p` the published one:
   would be negative, and `p = g` when `g = 0`.
 
 Rows, timestamps, X coordinates and number of gaze samples are identical. The
-rule holds for every one of the 8,447 fixations of the 50 files that can be
+rule holds for every one of the 9,634 fixations of the 53 files that can be
 compared row by row. `r` follows no sequence that could be regenerated: it is
 not shared between files, and the two published copies of the same session
 (`S1/SQ2_webgazer_alternance_buttons` and `S2/SQ2_webgazer_alternance_buttons`,
@@ -118,12 +118,19 @@ screen, and those of S9, S10 and S4/SQ1 high density are 127 px lower.
 
 | Published file | Why it differs |
 | --- | --- |
-| `S1/SQ1_webgazer_form_density_high`, `..._low` | the two folders are swapped in `raw_data`: each one regenerates the other published file (up to the random Y offset) |
 | `S2/SQ2_tobii_alternance_buttons`, `S2/SQ2_webgazer_alternance_buttons` | the published files hold the session of S1 (the Tobii one is a byte-identical copy of `S1/SQ2_tobii_alternance_buttons`). `raw_data` holds the recordings of S2, which are a different session |
 | `S2/SQ2_tobii_alternance_buittons` | stray duplicate of the previous Tobii file |
 | `S4/SQ3_tobii_position_70cm` | was processed with a distance of 50 cm instead of 70 (identical when run with 50) |
-| `S1/SQ3_tobii_position_90cm`, `S7/SQ1_webgazer_form_density_high` | generated from the UI log before its timestamps were moved 600 ms back (`fix_log_time.py`); `raw_data` holds the corrected log. In the S1 file one `concept:name` also differs, and its raw `log.csv` has one malformed row (shifted columns). In the S7 file the last two UI events and the fixations after them were removed |
+| `S1/SQ3_tobii_position_90cm`, `S7/SQ1_webgazer_form_density_high` | generated from the UI log before its timestamps were moved 600 ms back (`fix_log_time.py`); `raw_data` holds the corrected log. The S1 file also keeps one malformed row (shifted columns) that is repaired in `raw_data`. In the S7 file the last two UI events and the fixations after them were removed |
 | `S1/SQ1_tobii_form_density_high` | three UI events (14:07:12, 14:07:13, 14:07:28) and the fixations that follow the events of 14:07:26 and 14:07:28 were removed after generation; the rest is identical |
 | `S3/SQ1_tobii_form_density_high` (5 events), `S3/SQ1_tobii_form_density_low` (1), `S3/SQ3_tobii_position_70cm` (2), `S4/SQ3_webgazer_position_90cm` (1), `S5/SQ1_tobii_form_density_high` (3), `S5/SQ1_webgazer_form_density_high` (1), `S6/SQ1_tobii_form_density_high` (4), `S8/SQ1_tobii_form_density_high` (1), `S8/SQ1_webgazer_form_density_high` (2), `S9/SQ1_tobii_form_density_high` (2) | the coordinates of some UI events (clicks and keystrokes) differ from the raw UI log by 1 to 47 px (the S4 event has no coordinates in the raw log); fixations and everything else are identical. 18 of the 22 events are outside every AOI of `configuration/` with the raw coordinates and inside one with the published ones |
 | `S3/SQ3_tobii_position_90cm`, `S4/SQ3_tobii_position_90cm` | the eye tracker recorded no valid gaze sample, so no UB log can be generated. The published files contain six UI events, with the screenshots of the 70 cm recording of the same participant, and no fixations |
-| `S6/SQ4_webgazer_rpm` | `log.csv` is missing in `raw_data` |
+
+### Logs of `raw_data` with timestamps in whole seconds
+
+The `log.csv` of S2 in SQ1, SQ3 and SQ4 and of `SQ4_rpm/S6/webgazer_rpm` have
+whole-second timestamps (`.000`) and only the file name of each screenshot.
+Those of S2 were recovered from the working copies of this pipeline, and the
+one of S6 from its published UB log. The result is the same, because the UB-log
+generator discards the milliseconds. S2 used both devices at the same time in
+those three scenarios, so its Tobii and WebGazer recordings share the UI log.
