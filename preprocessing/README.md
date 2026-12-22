@@ -61,7 +61,7 @@ commit that does reproduce the published data.
 | --- | --- |
 | Screen | 21.5", 1920x1080 |
 | Participant-screen distance | 50 cm; 70 or 90 cm in SQ3 (taken from the folder name) |
-| I-DT dispersion threshold | 1° of visual angle: 70 px at 50 cm, 98 px at 70 cm, 126 px at 90 cm |
+| I-DT dispersion threshold | `2 * distance * sin(1°)`, i.e. a diameter of about 2° of visual angle: 70 px at 50 cm, 98 px at 70 cm, 126 px at 90 cm. The AOI margin of `metrics.py` (`settings.py`) uses 1°: half of these values |
 | Minimum fixation duration | 100 ms: 6 samples for Tobii (60 Hz), 3 for WebGazer (30 Hz) |
 | Timezone of the UI log | Europe/Madrid |
 | WebGazer Y offset | 127 px |
