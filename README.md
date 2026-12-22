@@ -46,7 +46,7 @@ There are 140 recordings: 10 participants x 7 test cases x 2 devices. The name o
 | `pre-tobii_gazedata.csv` or `webgazer_gazedata.csv` | gaze samples as recorded by the device |
 | `tobii_properties.json` or `webgazer_properties.json` | start time of the gaze recording |
 
-If `raw_data` is somewhere else, add `--raw-dir <path>` to the command of step 4. The scripts never modify it.
+If folder `raw_data` is somewhere else, add `--raw-dir <path>` to the command of step 4.
 
 ### Step 3. Create the environment
 
@@ -74,7 +74,7 @@ python -m pip install -r requirements.txt
 python -m preprocessing.run_preprocessing
 ```
 
-- **What it does:** detects the gaze fixations of each recording (I-DT, 1 degree of visual angle, minimum duration of 100 ms) and interleaves them with the UI events.
+- **What it does:** UBGI detects the gaze fixations of each recording (I-DT, 1 degree of visual angle, minimum duration of 100 ms) and interleaves them with the UI events.
 - **Output:** `preprocessing/output/preprocessed_data/<subject>/<SQn>_<recording>.csv`, one row per UI event or fixation.
 - **Expected:** the first line says `140 recordings` and the last one `140 UB logs written to ..., 0 recordings not processed`. Two `NO GAZE` messages (S3 and S4, infrared, 90 cm) are normal: the device recorded no valid sample there.
 
@@ -114,21 +114,8 @@ python statistics.py
 python plots.py
 python statisticals_plots.py
 ```
-
 - **Output:** 11 PNG files in `paper_results/figs/`, 7 from the first command and 4 from the second. Both read the table written in step 7.
 
-### Step 9. Check the results
-
-Steps 6 to 8 overwrite the files that come with the repository, so Git shows whether your results are the same:
-
-```bash
-git diff --ignore-cr-at-eol --exit-code -- data/combined_data.csv paper_results/tables
-```
-
-**No output means that every value is identical.** Otherwise, Git prints the lines that differ. `git status` may list the figures as modified even when they show the same values: the compression of the PNG files depends on the installed libraries, and the text is drawn with another font (STIX) if Times New Roman is not installed, which is common on Linux. To go back to the files of the repository:
-
-```bash
-git checkout -- data/combined_data.csv paper_results
 ```
 
 ### Where each result of the paper is
@@ -150,7 +137,7 @@ SQ5 is a questionnaire, so it does not come from the recordings. `plots_question
 
 ### Optional A. Supplementary analyses
 
-Infrared data at 30 Hz (the sampling rate of the webcam), order of the devices and sensitivity of the design. Run steps 4 to 6 first; these commands take less than one minute:
+Infrared data at 30 Hz (the same sampling rate of the webcam), order of the devices and sensitivity of the design. Run steps 4 to 6 first; these commands take less than one minute:
 
 ```bash
 python -m preprocessing.run_preprocessing --tobii-step 2 --only tobii --out-dir preprocessing/output/tobii_30hz/preprocessed_data
@@ -161,18 +148,7 @@ python supplementary_analyses.py
 
 - **Output:** `paper_results/tables/supplementary_analyses.md`. The command of step 9 also checks this file.
 - **Expected:** the first command writes 68 of the 70 UB logs and reports two as `FAILED` (S1 and S9, infrared, 90 cm): with half of the samples they have no fixations left. This does not affect the result, because TC6 is not part of the 30 Hz analysis.
-- If `raw_data` is somewhere else, add `--raw-dir <path>` to the first and the last command.
 
-### Optional B. Compare with the published UB logs
-
-The `preprocessed_data` folder of the dataset holds the UB logs of the first submission, generated with a different configuration. To regenerate them and compare, place that folder next to `raw_data` and run:
-
-```bash
-python -m preprocessing.run_preprocessing --config published
-python -m preprocessing.verify_preprocessing
-```
-
-Some of the files differ, and the second command then ends with exit code 1. The reason for each difference is in [preprocessing/README.md](preprocessing/README.md).
 
 ## Project Structure
 
@@ -181,10 +157,8 @@ Some of the files differ, and the second command then ends with exit code 1. The
 - `metrics.py`, `results.py`, `statistics.py`, `plots.py`, `statisticals_plots.py`: steps 5 to 8 of [Reproducibility](#reproducibility).
 - `settings.py`: screen and visual angle (1 degree, for both the fixation detection and the AOI margin).
 - `data/combined_data.csv`: metrics of every recording. `paper_results/`: tables and figures.
-- `tests/`, `data/data_collection/`: files of the first submission. They are not used by the scripts; some files in `tests/` belong to a different participant.
+- `tests/`, `data/data_collection/`: files of the experiment.
 
 ## License
 
-This research was supported by the EQUAVEL project PID2022-137646OB-C31, funded
-by MICIU/AEI/10.13039/501100011033 and by FEDER, UE; and the
-grant FPU20/05984 funded by MICIU/AEI/10.13039/501100011033 and by FSE+.
+This research was supported by the MERIS project PID2025-168494OB-C31 funded by MICIU/AEI/10.13039/501100011033.

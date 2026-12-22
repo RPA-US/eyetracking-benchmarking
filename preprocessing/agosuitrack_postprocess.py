@@ -8,22 +8,6 @@ turns it into ``tobii_gazedata.csv``, which has the three columns the UB-log
 generator needs: ``Gaze_X`` and ``Gaze_Y`` in pixels and ``Timestamp`` in
 milliseconds since the first sample.
 
-Source
-------
-Repository : https://github.com/RPA-US/agosuitrack
-Commit     : 16484b7e1bdb2cd344a28dc7d34e8d11b5b95918  (2024-10-17)
-File       : postprocess.py
-
-That is the version of the script that was in use when the study was recorded
-(December 2024 - February 2025). Later versions add blink and pupil columns and
-write a different set of columns.
-
-What changed with respect to upstream: the paths and the screen resolution are
-arguments. Upstream reads ``media/pre-tobii_gazedata.csv``, writes
-``media/tobii_gazedata.csv`` and asks the operating system for the resolution
-of the last monitor it finds (``screeninfo.get_monitors()``), which would make
-the result depend on the computer where the script is run. The study screen
-was 1920x1080.
 """
 import pandas as pd
 

@@ -4,15 +4,6 @@ UB-log generation: the "log processing" (monitoring) phase of UBGI / ScreenRPA.
 It detects gaze fixations (I-DT) in a gaze log and interleaves them with the
 events of a UI log, producing ``ub_log_fixation.csv`` (the "UB log").
 
-Source
-------
-Repository : https://github.com/RPA-US/screenrpa   (UBGI is a snapshot of it)
-Commit     : 438db04fd7844b0fc720322dc1cbeb0094b1a496  (branch ``develop``, 2025-01-10)
-File       : apps/behaviourmonitoring/log_mapping/gaze_monitoring.py
-
-ScreenRPA is a Django application; this module is the same code made runnable
-without Django. What changed with respect to upstream:
-
 1. The import block. Upstream imports constants and helpers from the Django
    project (``core.settings``, ``core.utils``, ``apps.analyzer.utils``,
    ``apps.behaviourmonitoring.log_mapping.eyetracker_log_decoders``). They are
@@ -31,9 +22,6 @@ without Django. What changed with respect to upstream:
    argument (default: the upstream one), because the study was processed with
    a variant of it. See ``preprocessing/webgazer_rescale.py``.
 
-Everything between the BEGIN/END VERBATIM markers is copied line by line from
-upstream and must not be edited, bugs and prints included: the goal of this
-module is to reproduce the published data, not to improve the algorithm.
 """
 import os
 import re

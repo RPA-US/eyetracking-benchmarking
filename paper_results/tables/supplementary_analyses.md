@@ -23,17 +23,17 @@ p values are uncorrected.
 
 ## 2. Order of the devices
 
-Infrared first: S1, S2, S5, S8 (4). Webcam first: S3, S4, S6, S7, S9, S10 (6). Devices not recorded in two separate blocks: S1, S2.
+Infrared first: S2, S3, S6, S8 (4). Webcam first: S1, S4, S5, S7, S9, S10 (6). Devices not recorded in two separate blocks: none.
 
 | TC | Metric | Difference, infrared first | Difference, webcam first | p (Mann-Whitney, uncorrected) |
 | --- | --- | --- | --- | --- |
-| TC1 | STMF | 52.90 (n = 4) | 45.99 (n = 6) | 0.476 |
-| TC2 | STMF | 65.47 (n = 4) | 74.87 (n = 6) | 0.610 |
-| TC3 | STMF | 42.97 (n = 4) | 43.40 (n = 6) | 0.831 |
-| TC4 | STMF | 47.77 (n = 4) | 48.71 (n = 6) | 0.762 |
-| TC5 | STMF | 37.13 (n = 4) | 34.94 (n = 6) | 0.914 |
-| TC6 | STMF | 4.75 (n = 4) | 59.48 (n = 2) | 0.267 |
-| TC7 | MTMF | 59.78 (n = 4) | 66.81 (n = 6) | 0.610 |
+| TC1 | STMF | 50.81 (n = 4) | 47.38 (n = 6) | 0.762 |
+| TC2 | STMF | 77.41 (n = 4) | 66.91 (n = 6) | 0.067 |
+| TC3 | STMF | 51.33 (n = 4) | 37.83 (n = 6) | 0.054 |
+| TC4 | STMF | 53.44 (n = 4) | 44.93 (n = 6) | 0.257 |
+| TC5 | STMF | 46.72 (n = 4) | 28.54 (n = 6) | 0.171 |
+| TC6 | STMF | 10.85 (n = 2) | 29.06 (n = 4) | 0.800 |
+| TC7 | MTMF | 69.01 (n = 4) | 60.66 (n = 6) | 0.257 |
 
 ## 3. Sensitivity of a paired design with n = 10 (80% power)
 

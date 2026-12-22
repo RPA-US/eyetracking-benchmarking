@@ -1,8 +1,8 @@
 """
 Regenerate the preprocessed data (UB logs) from the raw recordings.
 
-    python -m preprocessing.run_preprocessing                       # configuration of the paper
-    python -m preprocessing.run_preprocessing --config published    # the published preprocessed_data
+    python -m preprocessing.run_preprocessing                       
+    python -m preprocessing.run_preprocessing --config published    
 
 For every recording under ``raw_data/<scenario>/<subject>/<recording>/`` it
 
