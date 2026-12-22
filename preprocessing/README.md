@@ -1,8 +1,9 @@
 # Preprocessing: from the raw recordings to the UB logs
 
-This folder regenerates `preprocessed_data` (the UB logs: UI events with the
-gaze fixations interleaved) from `raw_data`, and checks the result against the
-published files.
+This folder generates the UB logs (UI events with the gaze fixations
+interleaved) from `raw_data`, with the configuration described in the paper. It
+can also run the configuration that generated the published `preprocessed_data`
+and check the result against those files.
 
 ```
 raw_data/<scenario>/<subject>/<recording>/
@@ -22,8 +23,10 @@ From the root of the repository, with the environment of the main README
 (`pip install -r requirements.txt`; nothing else is needed):
 
 ```bash
-python -m preprocessing.run_preprocessing      # raw_data -> UB logs, about 1 minute
-python -m preprocessing.verify_preprocessing   # UB logs vs. the published preprocessed_data
+python -m preprocessing.run_preprocessing                      # raw_data -> UB logs, about 1 minute
+
+python -m preprocessing.run_preprocessing --config published   # configuration of the published files
+python -m preprocessing.verify_preprocessing                   # the previous output vs. the published preprocessed_data
 ```
 
 Both scripts expect the dataset next to the repository (`../raw_data` and
@@ -32,12 +35,14 @@ else. Everything is written to `preprocessing/output/` (ignored by git):
 
 | Path | Content |
 | --- | --- |
-| `output/preprocessed_data/` | the regenerated UB logs, same layout as `preprocessed_data` |
-| `output/work/` | per recording: the copies that were processed and the intermediate files (`tobii_gazedata.csv`, `*_gazedata_postprocessed.csv`, `fixation.json`) |
-| `output/verification_report.csv` | one row per file with the verdict and the number of cells that differ |
+| `output/preprocessed_data/` | the UB logs with the configuration of the paper, same layout as `preprocessed_data` |
+| `output/published_config/preprocessed_data/` | the UB logs with `--config published` |
+| `work/`, next to each of them | per recording: the copies that were processed and the intermediate files (`tobii_gazedata.csv`, `*_gazedata_postprocessed.csv`, `fixation.json`) |
+| `output/published_config/verification_report.csv` | one row per file with the verdict and the number of cells that differ |
 
 `raw_data` is never modified. Other options: `--only S9` (process a subset),
-`--jobs N`, `--webgazer-y-offset` (see below), `--help`.
+`--jobs N`, `--webgazer-y-offset`, `--tobii-step 2` (Tobii data reduced to 30 Hz),
+`--help`.
 
 ## Where the code comes from
 
@@ -45,7 +50,7 @@ else. Everything is written to `preprocessing/output/` (ignored by git):
 | --- | --- | --- |
 | `agosuitrack_postprocess.py` | [RPA-US/agosuitrack](https://github.com/RPA-US/agosuitrack) `postprocess.py`, commit `16484b7` (2024-10-17). MIT license | paths and screen resolution are arguments |
 | `ubgi/eye_tracking_log_processing.py` | [RPA-US/screenrpa](https://github.com/RPA-US/screenrpa) `apps/behaviourmonitoring/log_mapping/`, branch `develop`, commit `438db04` (2025-01-10). CC BY-NC 4.0 | none, byte-identical |
-| `ubgi/gaze_monitoring.py` | same repository, commit and folder | fixation detection and merge are copied line by line; only the Django plumbing around them is replaced (listed in the module docstring) |
+| `ubgi/gaze_monitoring.py` | same repository, commit and folder | fixation detection and merge are copied line by line; only the Django plumbing around them is replaced (listed in the module docstring). The I-DT threshold and the sampling rate of Tobii are arguments |
 | `webgazer_rescale.py` | variant of `rescale_gaze_points` from the file above | reconstructed, see next section |
 | `run_preprocessing.py`, `verify_preprocessing.py` | written for this repository | |
 
@@ -55,16 +60,16 @@ snapshot that cannot read the files of this study (no Tobii logs, no CSV UI
 logs, different column names), so the code here is taken from the ScreenRPA
 commit that does reproduce the published data.
 
-## Configuration used in the study
+## Configurations
 
-| Parameter | Value |
-| --- | --- |
-| Screen | 21.5", 1920x1080 |
-| Participant-screen distance | 50 cm; 70 or 90 cm in SQ3 (taken from the folder name) |
-| I-DT dispersion threshold | `2 * distance * sin(1°)`, i.e. a diameter of about 2° of visual angle: 70 px at 50 cm, 98 px at 70 cm, 126 px at 90 cm. The AOI margin of `metrics.py` (`settings.py`) uses 1°: half of these values |
-| Minimum fixation duration | 100 ms: 6 samples for Tobii (60 Hz), 3 for WebGazer (30 Hz) |
-| Timezone of the UI log | Europe/Madrid |
-| WebGazer Y offset | 127 px |
+| Parameter | Paper (default) | Published files (`--config published`) |
+| --- | --- | --- |
+| Screen | 21.5", 1920x1080 | same |
+| Participant-screen distance | 50 cm; 70 or 90 cm in SQ3 (taken from the folder name) | same |
+| I-DT dispersion threshold | `2 * distance * tan(0.5°)`, 1° of visual angle: 35 px at 50 cm, 49 px at 70 cm, 63 px at 90 cm. Same value as the AOI margin of `metrics.py` (`settings.py`) | `2 * distance * sin(1°)`, the code of ScreenRPA, about 2°: 70, 98 and 126 px |
+| Minimum fixation duration | 100 ms: 6 samples for Tobii (60 Hz), 3 for WebGazer (30 Hz) | same |
+| Timezone of the UI log | Europe/Madrid | same |
+| WebGazer Y offset | none | 127 px |
 
 **WebGazer Y offset.** ScreenRPA rescales the WebGazer points from the browser
 viewport (1920x737.6) to the screen (1920x1080). The published UB logs were
@@ -72,19 +77,26 @@ generated with a local variant of that function that also moves every
 on-screen point 127 px down and that is not in the ScreenRPA repository.
 `webgazer_rescale.py` reconstructs it from the published data: with it, the 15
 WebGazer recordings of S9, S10 and S4/SQ1 high density are regenerated exactly.
-`--webgazer-y-offset 0` runs the function as it is in the repository.
+The configuration of the paper runs the function as it is in the repository: with
+the offset, the WebGazer fixations are on average further below the clicks (about
+206 px) than without it (about 79 px).
+
+**Recordings without gaze data.** In S3 and S4 at 90 cm the Tobii device recorded
+no valid sample. Their UB logs only hold the UI events, so the lost data are
+counted by the EIF metric.
 
 ## What is reproduced
 
-Result of `verify_preprocessing` on the 141 published files:
+Result of `--config published` followed by `verify_preprocessing` on the 141
+published files:
 
 | Verdict | Tobii | WebGazer | Meaning |
 | --- | ---: | ---: | --- |
 | identical | 45 | 13 | every cell is written the same |
 | identical values | 12 | 2 | same values; some floats are written differently (`943` / `943.0`, last decimal) because the published files were re-saved with pandas when they were anonymised |
 | random Y offset | 0 | 50 | everything is the same except the Y of the fixations (below) |
-| different | 11 | 5 | explained file by file below |
-| not generated | 3 | 0 | explained below |
+| different | 13 | 5 | explained file by file below |
+| not generated | 1 | 0 | explained below |
 
 The first column (row number) and `typed_word` (replaced when the data were
 anonymised) are not compared. The `tobii_gazedata.csv` regenerated in step (1)
@@ -119,12 +131,12 @@ screen, and those of S9, S10 and S4/SQ1 high density are 127 px lower.
 | Published file | Why it differs |
 | --- | --- |
 | `S2/SQ2_tobii_alternance_buttons`, `S2/SQ2_webgazer_alternance_buttons` | the published files hold the session of S1 (the Tobii one is a byte-identical copy of `S1/SQ2_tobii_alternance_buttons`). `raw_data` holds the recordings of S2, which are a different session |
-| `S2/SQ2_tobii_alternance_buittons` | stray duplicate of the previous Tobii file |
+| `S2/SQ2_tobii_alternance_buittons` (not generated) | stray duplicate of the previous Tobii file |
 | `S4/SQ3_tobii_position_70cm` | was processed with a distance of 50 cm instead of 70 (identical when run with 50) |
 | `S1/SQ3_tobii_position_90cm`, `S7/SQ1_webgazer_form_density_high` | generated from the UI log before its timestamps were moved 600 ms back (`fix_log_time.py`); `raw_data` holds the corrected log. The S1 file also keeps one malformed row (shifted columns) that is repaired in `raw_data`. In the S7 file the last two UI events and the fixations after them were removed |
 | `S1/SQ1_tobii_form_density_high` | three UI events (14:07:12, 14:07:13, 14:07:28) and the fixations that follow the events of 14:07:26 and 14:07:28 were removed after generation; the rest is identical |
 | `S3/SQ1_tobii_form_density_high` (5 events), `S3/SQ1_tobii_form_density_low` (1), `S3/SQ3_tobii_position_70cm` (2), `S4/SQ3_webgazer_position_90cm` (1), `S5/SQ1_tobii_form_density_high` (3), `S5/SQ1_webgazer_form_density_high` (1), `S6/SQ1_tobii_form_density_high` (4), `S8/SQ1_tobii_form_density_high` (1), `S8/SQ1_webgazer_form_density_high` (2), `S9/SQ1_tobii_form_density_high` (2) | the coordinates of some UI events (clicks and keystrokes) differ from the raw UI log by 1 to 47 px (the S4 event has no coordinates in the raw log); fixations and everything else are identical. 18 of the 22 events are outside every AOI of `configuration/` with the raw coordinates and inside one with the published ones |
-| `S3/SQ3_tobii_position_90cm`, `S4/SQ3_tobii_position_90cm` | the eye tracker recorded no valid gaze sample, so no UB log can be generated. The published files contain six UI events, with the screenshots of the 70 cm recording of the same participant, and no fixations |
+| `S3/SQ3_tobii_position_90cm`, `S4/SQ3_tobii_position_90cm` | no valid gaze sample, only UI events in both cases. The published files contain six UI events, with the screenshots of the 70 cm recording of the same participant, and no fixations |
 
 ### Logs of `raw_data` with timestamps in whole seconds
 

@@ -542,7 +542,8 @@ GAZE_LOG_POSTPROCESSED_FILENAME = {
 def monitoring(root_path, monitoring_type, special_colnames, gaze_log_filename, native_slide_events,
                ui_log_filename="log.csv", screen_inches=21.5, observer_camera_distance=50,
                screen_width=1920, screen_height=1080, system_timezone="Europe/Madrid",
-               rescale_webgazer_points=rescale_gaze_points):
+               rescale_webgazer_points=rescale_gaze_points,
+               distance_threshold=get_distance_threshold_by_resolution, tobii_frequency=DEVICE_FREQUENCY_TOBII):
     """
     Upstream ``monitoring(log_path, root_path, execution)``, ``webgazer`` and
     ``tobii`` branches, with the Django models replaced by arguments. The
@@ -551,6 +552,13 @@ def monitoring(root_path, monitoring_type, special_colnames, gaze_log_filename, 
     ``rescale_webgazer_points(gaze_log, screen_width, screen_height)`` is the
     function that maps the WebGazer points to the screen; by default, the
     upstream one.
+
+    ``distance_threshold(screen_inches, cm_per_inch, distance, width, height)``
+    returns the I-DT dispersion threshold in pixels; by default, the upstream
+    one (``2 * distance * sin(1 deg)``, about 2 deg of visual angle).
+
+    ``tobii_frequency`` (Hz) sets the minimum number of samples of a Tobii
+    fixation; change it only if the gaze log has been subsampled.
 
     ``root_path`` must be a working copy of the recording folder: as upstream,
     this function rewrites ``log.csv`` in place and writes its outputs there
@@ -565,11 +573,11 @@ def monitoring(root_path, monitoring_type, special_colnames, gaze_log_filename, 
     eyetracking_log_filename = gaze_log_filename
     postprocessed_filename = GAZE_LOG_POSTPROCESSED_FILENAME[monitoring_type]
 
-    pixels_threshold_i_dt = get_distance_threshold_by_resolution(screen_inches,INCH_PER_CENTIMETRES, observer_camera_distance,screen_width,screen_height) #Capturing the distance threshold in pixels regarding to the screen resolution
+    pixels_threshold_i_dt = distance_threshold(screen_inches,INCH_PER_CENTIMETRES, observer_camera_distance,screen_width,screen_height) #Capturing the distance threshold in pixels regarding to the screen resolution
     if monitoring_type == "webgazer":
       minimum_fixation_gazepoints = get_minimum_fixation_gazepoints(DEVICE_FREQUENCY_WEBGAZER, FIXATION_MINIMUM_DURATION) #Capturing the minimum number of gazepoints to consider a fixation
     else:
-      minimum_fixation_gazepoints = get_minimum_fixation_gazepoints(DEVICE_FREQUENCY_TOBII, FIXATION_MINIMUM_DURATION) #Capturing the minimum number of gazepoints to consider a fixation
+      minimum_fixation_gazepoints = get_minimum_fixation_gazepoints(tobii_frequency, FIXATION_MINIMUM_DURATION) #Capturing the minimum number of gazepoints to consider a fixation
 
     if eyetracking_log_filename and os.path.exists(os.path.join(root_path , eyetracking_log_filename)):
         gaze_log = read_ui_log_as_dataframe(os.path.join(root_path , eyetracking_log_filename))

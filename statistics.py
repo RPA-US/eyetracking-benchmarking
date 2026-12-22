@@ -1,16 +1,29 @@
-import os
+"""
+Paired comparisons between both devices: ``data/combined_data.csv`` -> tables of the paper.
+
+    python statistics.py [--source FILE] [--out-dir DIR]
+
+Every comparison only uses the participants with a value for both devices
+(``n_pairs``), and its means are the ones shown in the tables and the figures.
+"""
+import argparse
 from dataclasses import dataclass
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
 from scipy import stats
 
 
-OUTPUT_DIR = "output"
-SOURCE_CSV = os.path.join("data", "combined_data.csv")
-SUMMARY_CSV = os.path.join(OUTPUT_DIR, "statistics_summary.csv")
-PAPER_MD = os.path.join(OUTPUT_DIR, "statistics_paper_table.md")
-PAPER_TEX = os.path.join(OUTPUT_DIR, "statistics_paper_table.tex")
+REPO_ROOT = Path(__file__).resolve().parent
+SOURCE_CSV = REPO_ROOT / "data" / "combined_data.csv"
+OUTPUT_DIR = REPO_ROOT / "paper_results" / "tables"
+SUMMARY_CSV = "statistics_summary.csv"
+PAPER_MD = "statistics_paper_table.md"
+PAIRED_TEX = "paired_comparisons.tex"    # Table tab:paired_results of the paper
+VALUES_TEX = "experiment_results.tex"    # Table table:eval_results of the paper
+INFRARED = "Infrared/Tobii Pro Spark"
+WEBCAM = "Webcam/WebGazer.js"
 
 
 @dataclass(frozen=True)
@@ -25,38 +38,23 @@ class Comparison:
     condition_b: str
 
 
+METRIC_COLUMNS = {"STMF": "%MatchingFixations", "MTMF": "%MatchingFixations", "EIF": "%EventsWithFixations", "MAE": "MAE"}
+TEST_CASES = [  # family, test case, recording ({} is the device), metrics
+    ("SQ1", "TC1", "SQ1_{}_form_density_low", ["STMF", "MAE"]),
+    ("SQ1", "TC2", "SQ1_{}_form_density_high", ["STMF", "MAE"]),
+    ("SQ2", "TC3", "SQ2_{}_alternance_buttons", ["STMF", "EIF", "MAE"]),
+    ("SQ3", "TC4", "SQ3_{}_position_50cm", ["STMF", "EIF", "MAE"]),
+    ("SQ3", "TC5", "SQ3_{}_position_70cm", ["STMF", "EIF", "MAE"]),
+    ("SQ3", "TC6", "SQ3_{}_position_90cm", ["STMF", "EIF", "MAE"]),
+    ("SQ4", "TC7", "SQ4_{}_rpm", ["MTMF"]),
+]
 COMPARISONS = [
-    Comparison("RQ1", "TC1", "%MatchingFixations", "STMF", "RQ1_tobii_form_density_low_postprocessed.csv", "RQ1_webgazer_form_density_low_postprocessed.csv", "Infrared/Tobii Pro Spark", "Webcam/Webgazer.js"),
-    Comparison("RQ1", "TC1", "MAE", "MAE", "RQ1_tobii_form_density_low_postprocessed.csv", "RQ1_webgazer_form_density_low_postprocessed.csv", "Infrared/Tobii Pro Spark", "Webcam/Webgazer.js"),
-    Comparison("RQ1", "TC2", "%MatchingFixations", "STMF", "RQ1_tobii_form_density_high_postprocessed.csv", "RQ1_webgazer_form_density_high_postprocessed.csv", "Infrared/Tobii Pro Spark", "Webcam/Webgazer.js"),
-    Comparison("RQ1", "TC2", "MAE", "MAE", "RQ1_tobii_form_density_high_postprocessed.csv", "RQ1_webgazer_form_density_high_postprocessed.csv", "Infrared/Tobii Pro Spark", "Webcam/Webgazer.js"),
-
-    Comparison("RQ2", "TC3", "%MatchingFixations", "STMF", "RQ2_tobii_alternance_buttons_postprocessed.csv", "RQ2_webgazer_alternance_buttons_postprocessed.csv", "Infrared/Tobii Pro Spark", "Webcam/Webgazer.js"),
-    Comparison("RQ2", "TC3", "%EventsWithFixations", "EIF", "RQ2_tobii_alternance_buttons_postprocessed.csv", "RQ2_webgazer_alternance_buttons_postprocessed.csv", "Infrared/Tobii Pro Spark", "Webcam/Webgazer.js"),
-    Comparison("RQ2", "TC3", "MAE", "MAE", "RQ2_tobii_alternance_buttons_postprocessed.csv", "RQ2_webgazer_alternance_buttons_postprocessed.csv", "Infrared/Tobii Pro Spark", "Webcam/Webgazer.js"),
-
-    Comparison("RQ3", "TC4", "%MatchingFixations", "STMF", "RQ3_tobii_position_50cm_postprocessed.csv", "RQ3_webgazer_position_50cm_postprocessed.csv", "Infrared/Tobii Pro Spark", "Webcam/Webgazer.js"),
-    Comparison("RQ3", "TC4", "%EventsWithFixations", "EIF", "RQ3_tobii_position_50cm_postprocessed.csv", "RQ3_webgazer_position_50cm_postprocessed.csv", "Infrared/Tobii Pro Spark", "Webcam/Webgazer.js"),
-    Comparison("RQ3", "TC4", "MAE", "MAE", "RQ3_tobii_position_50cm_postprocessed.csv", "RQ3_webgazer_position_50cm_postprocessed.csv", "Infrared/Tobii Pro Spark", "Webcam/Webgazer.js"),
-    Comparison("RQ3", "TC5", "%MatchingFixations", "STMF", "RQ3_tobii_position_70cm_postprocessed.csv", "RQ3_webgazer_position_70cm_postprocessed.csv", "Infrared/Tobii Pro Spark", "Webcam/Webgazer.js"),
-    Comparison("RQ3", "TC5", "%EventsWithFixations", "EIF", "RQ3_tobii_position_70cm_postprocessed.csv", "RQ3_webgazer_position_70cm_postprocessed.csv", "Infrared/Tobii Pro Spark", "Webcam/Webgazer.js"),
-    Comparison("RQ3", "TC5", "MAE", "MAE", "RQ3_tobii_position_70cm_postprocessed.csv", "RQ3_webgazer_position_70cm_postprocessed.csv", "Infrared/Tobii Pro Spark", "Webcam/Webgazer.js"),
-    Comparison("RQ3", "TC6", "%MatchingFixations", "STMF", "RQ3_tobii_position_90cm_postprocessed.csv", "RQ3_webgazer_position_90cm_postprocessed.csv", "Infrared/Tobii Pro Spark", "Webcam/Webgazer.js"),
-    Comparison("RQ3", "TC6", "%EventsWithFixations", "EIF", "RQ3_tobii_position_90cm_postprocessed.csv", "RQ3_webgazer_position_90cm_postprocessed.csv", "Infrared/Tobii Pro Spark", "Webcam/Webgazer.js"),
-    Comparison("RQ3", "TC6", "MAE", "MAE", "RQ3_tobii_position_90cm_postprocessed.csv", "RQ3_webgazer_position_90cm_postprocessed.csv", "Infrared/Tobii Pro Spark", "Webcam/Webgazer.js"),
-
-    Comparison("RQ4", "TC7", "%RelevantFixations", "MTMF", "RQ4_tobii_rpm_postprocessed.csv", "RQ4_webgazer_rpm_postprocessed.csv", "Infrared/Tobii Pro Spark", "Webcam/Webgazer.js")
+    Comparison(family, contrast, METRIC_COLUMNS[metric], metric, recording.format("tobii") + "_postprocessed.csv",
+               recording.format("webgazer") + "_postprocessed.csv", INFRARED, WEBCAM)
+    for family, contrast, recording, metrics in TEST_CASES for metric in metrics
 ]
 
 METRIC_ORDER = {"STMF": 0, "MTMF": 0, "EIF": 1, "MAE": 2}
-
-
-def ensure_output_dir():
-    os.makedirs(OUTPUT_DIR, exist_ok=True)
-
-
-def load_data():
-    return pd.read_csv(SOURCE_CSV)
 
 
 def summarize_by_subject(df, metric):
@@ -174,12 +172,14 @@ def format_ci(mean, low, high):
 def build_paper_table(results):
     table = pd.DataFrame(
         {
-            "RQ/TC": results["family"] + "-" + results["contrast"],
+            "SQ/TC": results["family"] + "-" + results["contrast"],
             "Metric": results["metric"],
-            "Condition A (CI)": [format_ci(m, l, h) for m, l, h in zip(results["condition_a_mean"], results["condition_a_ci95_low"], results["condition_a_ci95_high"])],
-            "Condition B (CI)": [format_ci(m, l, h) for m, l, h in zip(results["condition_b_mean"], results["condition_b_ci95_low"], results["condition_b_ci95_high"])],
+            "n": results["n_pairs"],
+            "Infrared (CI)": [format_ci(m, l, h) for m, l, h in zip(results["condition_a_mean"], results["condition_a_ci95_low"], results["condition_a_ci95_high"])],
+            "Webcam (CI)": [format_ci(m, l, h) for m, l, h in zip(results["condition_b_mean"], results["condition_b_ci95_low"], results["condition_b_ci95_high"])],
             "Δ (CI)": [format_ci(m, l, h) for m, l, h in zip(results["paired_difference_mean"], results["paired_difference_ci95_low"], results["paired_difference_ci95_high"])],
-            "p": [f"{p:.4f}" for p in results["p_value_holm"]],
+            "W": [f"{w:g}" for w in results["statistic"]],
+            "p": [f"{p:.3f}" for p in results["p_value_holm"]],
             "r": [f"{r:.3f}" for r in results["effect_size_value"]],
         }
     )
@@ -187,7 +187,7 @@ def build_paper_table(results):
 
 
 def write_markdown_table(table):
-    lines = ["# Statistics Summary", "", "Note: p values are Holm-adjusted within each RQ.", ""]
+    lines = ["# Statistics Summary", "", "Note: p values are Holm-adjusted within each SQ.", ""]
     lines.append("| " + " | ".join(table.columns) + " |")
     lines.append("| " + " | ".join(["---"] * len(table.columns)) + " |")
     for _, row in table.iterrows():
@@ -195,19 +195,90 @@ def write_markdown_table(table):
     return "\n".join(lines) + "\n"
 
 
-def main():
-    ensure_output_dir()
-    results = build_results(load_data())
-    results.to_csv(SUMMARY_CSV, index=False)
-    paper = build_paper_table(results)
-    with open(PAPER_MD, "w", encoding="utf-8") as f:
-        f.write(write_markdown_table(paper))
-    with open(PAPER_TEX, "w", encoding="utf-8") as f:
-        f.write(paper.to_latex(index=False, escape=False))
-    print(f"Wrote {SUMMARY_CSV}")
-    print(f"Wrote {PAPER_MD}")
-    print(f"Wrote {PAPER_TEX}")
-    print(f"Processed {len(results)} comparisons")
+def better_device(row):
+    """Devices whose value is highlighted: lower is better for MAE, higher for the rest."""
+    a, b = round(row["condition_a_mean"], 2), round(row["condition_b_mean"], 2)
+    if a == b:
+        return True, True
+    return ((a < b), (a > b)) if row["metric"] == "MAE" else ((a > b), (a < b))
+
+
+def bold(text, condition):
+    return rf"\textbf{{{text}}}" if condition else text
+
+
+def build_paired_tex(results):
+    lines = [r"""\begin{table*}[t]
+\centering
+\caption{Paired comparisons between the infrared device (Tobii Pro Spark) and the webcam-based software (WebGazer.js). $n$ = Participants with valid data for both devices. CI = 95\% Confidence Interval. $\Delta$ = Paired difference between conditions. $W$ = Wilcoxon signed-rank test statistic. $p$ = Holm-adjusted $p$-values within each research question (significance level at $\alpha = 0.05$). $r$ = Rank-biserial correlation used as a measure of effect size. The best results between Infrared Device [CI] and Webcam Device [CI] are highlighted in bold.}
+\vspace{0.5cm}
+\label{tab:paired_results}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llccccccc}
+\hline
+SQx-TCx & Metric & $n$ & Infrared Device (CI) & Webcam Device (CI) & $\Delta$ (CI) & $W$ & $p$-value & $r$ \\
+\hline"""]
+    previous = None
+    for _, row in results.iterrows():
+        if row["contrast"] != previous:
+            lines.append("")
+            previous = row["contrast"]
+        best_a, best_b = better_device(row)
+        cells = [f"{row['family']}-{row['contrast']}", row["metric"], str(row["n_pairs"])]
+        for prefix, best in (("condition_a", best_a), ("condition_b", best_b), ("paired_difference", False)):
+            cells.append(bold(format_ci(row[f"{prefix}_mean"], row[f"{prefix}_ci95_low"], row[f"{prefix}_ci95_high"]), best))
+        p = "$<$0.001" if row["p_value_holm"] < 0.0005 else f"{row['p_value_holm']:.3f}"
+        cells += [f"{row['statistic']:g}", p, f"{row['effect_size_value']:.2f}"]
+        lines.append(" & ".join(cells) + r" \\")
+    lines.append(r"""
+\hline
+\end{tabular}%
+}
+\end{table*}""")
+    return "\n".join(lines) + "\n"
+
+
+def build_values_tex(results):
+    """Same means as the paired table, arranged by device."""
+    metrics = ["STMF", "MAE", "EIF", "MTMF"]
+    lines = [r"""\renewcommand{\arraystretch}{1.5}
+\begin{table}[h!]
+    \centering
+    \resizebox{\textwidth}{!}{
+    \begin{tabular}{ccrrrr}
+        \hline
+        \textbf{Device} & \textbf{Test Case} & \textbf{STMF (\%)} & \textbf{MAE (px)} & \textbf{EIF (\%)} & \textbf{MTMF (\%)} \\
+        \hline"""]
+    for index, (prefix, title, name) in enumerate((("condition_a", "Infrared Device", "Tobii Pro Spark"),
+                                                   ("condition_b", "Webcam-based Software", "WebGazer.js"))):
+        lines.append(rf"        \multirow{{7}}{{*}}{{\shortstack{{\textbf{{{title}}} \\ {name}}}}}")
+        for _, contrast, _, _ in TEST_CASES:
+            cells = [contrast]
+            for metric in metrics:
+                row = results[(results["contrast"] == contrast) & (results["metric"] == metric)]
+                cells.append("-" if row.empty else bold(f"{row.iloc[0][f'{prefix}_mean']:.2f}", better_device(row.iloc[0])[index]))
+            lines.append("        & " + " & ".join(cells) + r" \\")
+        lines.append(r"        \hline")
+    n_tc6 = results.loc[(results["contrast"] == "TC6") & (results["metric"] == "STMF"), "n_pairs"].item()
+    lines.append(r"""    \end{tabular}}
+    \caption{Metric values obtained in the experiment. STMF (\%): Single Target Matching Fixations. MAE (px): Mean Absolute Error in pixels. EIF (\%): Events Including Fixations. MTMF (\%): Multiple Targets Matching Fixations. Best results for each metric are highlighted in bold. STMF and MAE in TC6 only include the """ + str(n_tc6) + r""" participants for whom the infrared device recorded at least one fixation.}
+    \label{table:eval_results}
+\end{table}""")
+    return "\n".join(lines) + "\n"
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description="Paired comparisons between both devices")
+    parser.add_argument("--source", type=Path, default=SOURCE_CSV, help="default: %(default)s")
+    parser.add_argument("--out-dir", type=Path, default=OUTPUT_DIR, help="default: %(default)s")
+    args = parser.parse_args(argv)
+    results = build_results(pd.read_csv(args.source))
+    args.out_dir.mkdir(parents=True, exist_ok=True)
+    results.to_csv(args.out_dir / SUMMARY_CSV, index=False)
+    for name, text in ((PAPER_MD, write_markdown_table(build_paper_table(results))),
+                       (PAIRED_TEX, build_paired_tex(results)), (VALUES_TEX, build_values_tex(results))):
+        (args.out_dir / name).write_text(text, encoding="utf-8")
+    print(f"{len(results)} comparisons -> {args.out_dir}")
 
 
 if __name__ == "__main__":

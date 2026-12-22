@@ -1,319 +1,160 @@
-import logging
-import pandas as pd
-import os
-import numpy as np
+"""
+UB logs -> postprocessed UB logs.
+
+    python metrics.py [--in-dir DIR] [--out-dir DIR]
+
+For every UB log (``<in-dir>/<subject>/<SQn>_<recording>.csv``, written by
+``python -m preprocessing.run_preprocessing``) it decides whether each gaze
+fixation falls on the UI element of the event that follows it, and writes
+``<out-dir>/<subject>/<SQn>_<recording>_postprocessed.csv``. ``results.py``
+computes the metrics from those files.
+
+Rules
+- The first UI event of a recording only starts the test case, so it is left
+  out. Fixations after the last UI event belong to no event and are left out.
+- A fixation belongs to the first UI event after it.
+- The target of an event is the AOI group (``configuration/*.json``) that
+  contains its coordinates. If there is none (clicks a few pixels outside the
+  element), it is the nearest group within EVENT_AOI_TOLERANCE px.
+- A fixation matches if it is at most 1 degree of visual angle (``settings.py``:
+  35, 49 and 63 px at 50, 70 and 90 cm) away from an AOI of the target group.
+  Its error is the distance to that margin, 0 if it matches.
+- In SQ4 the groups contain both the Excel cell with the information and the
+  form field where it is typed, so matching fixations are the MTMF of the paper.
+"""
+import argparse
 import json
+import re
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
 from shapely.geometry import Point, Polygon
-from settings import get_distance_threshold_by_resolution
-import sys
-import math
 
-def load_polygons(json_path):
-    with open(json_path, 'r') as f:
+from settings import OBSERVER_CAMERA_DISTANCE, get_distance_threshold_by_resolution
+
+REPO_ROOT = Path(__file__).resolve().parent
+DEFAULT_IN_DIR = REPO_ROOT / "preprocessing" / "output" / "preprocessed_data"
+DEFAULT_OUT_DIR = REPO_ROOT / "output" / "postprocessed_data"
+
+EVENT_CATEGORIES = ["Keyboard", "MouseClick", "DoubleMouseClick"]
+EVENT_AOI_TOLERANCE = 50  # px
+COLUMNS = ["time:timestamp", "category", "application", "coordX", "coordY", "typed_word", "concept:name"]
+CONFIGURATIONS = {  # recording name (without the device) -> AOIs
+    "SQ1_form_density_low": "01_01_static_form_density_low.json",
+    "SQ1_form_density_high": "01_02_static_form_density_high.json",
+    "SQ2_alternance_buttons": "02_alternance_buttons.json",
+    "SQ3_position_50cm": "03_position.json",
+    "SQ3_position_70cm": "03_position.json",
+    "SQ3_position_90cm": "03_position.json",
+    "SQ4_rpm": "04_rpm.json",
+}
+
+
+def load_aois(json_path):
+    """{group: [(name, polygon), ...]}"""
+    with open(json_path, "r", encoding="utf-8") as f:
         data = json.load(f)
-    polygons_dict = {}
+    aois = {}
     for element in data["elements"]:
-        group = element["group"]
-        name = element["name"]
-        dimensions = [tuple(map(int, point.split(','))) for point in element["dimensions"]]
-        if group not in polygons_dict:
-            polygons_dict[group] = []
-        polygons_dict[group].append({"polygon": Polygon(dimensions), "name": name})
-    return polygons_dict
+        points = [tuple(map(int, point.split(","))) for point in element["dimensions"]]
+        aois.setdefault(element["group"], []).append((element["name"], Polygon(points)))
+    return aois
 
-def filter_polygons_by_point(coordX, coordY, polygons):
-    point = Point(coordX, coordY)
-    filtered_polygons = {}
-    for group, poly_list in polygons.items():
-        for poly_info in poly_list:
-            polygon = poly_info["polygon"]
-            if polygon.contains(point):
-                filtered_polygons[group] = poly_list
-                break  # Salir del bucle interno si se encuentra un polígono que contiene el punto
-    return filtered_polygons
 
-def get_polygon_group_by_containing_point(coordX, coordY, polygons):
-    point = Point(coordX, coordY)
-    polygons_group = set()
-    for poly_list in polygons.values():
-        for poly_info in poly_list:
-            polygon = poly_info["polygon"]
-            if polygon.contains(point):
-                polygons_group.add(poly_list)
-    return polygons_group
+def group_distance(point, group):
+    return min(polygon.distance(point) for _, polygon in group)
 
-def is_gaze_fixation_baseline(x, y, polygons, threshold):
+
+def find_target_group(x, y, aois):
+    """(group, distance to it) of a UI event, (None, nan) if it has no target."""
+    if pd.isna(x) or pd.isna(y):
+        return None, np.nan
     point = Point(x, y)
-    for poly_list in polygons.values():
-        for poly_info in poly_list:
-            polygon = poly_info["polygon"]
-            if polygon.distance(point) <= threshold:
-                return "True"
-    return "False"
+    distances = {name: group_distance(point, group) for name, group in aois.items()}
+    nearest = min(distances, key=distances.get)  # the first one that contains the point, if any
+    return (nearest, distances[nearest]) if distances[nearest] <= EVENT_AOI_TOLERANCE else (None, np.nan)
 
-def get_polygon_group_by_threshold(x, y, polygons, threshold):
-    point = Point(x, y)
-    for group, poly_list in polygons.items():
-        for poly_info in poly_list:
-            polygon = poly_info["polygon"]
-            if polygon.distance(point) <= threshold:
-                return group
-    return "None" 
 
-def get_min_distance_to_polygon_group(x, y, filtered_group_polygons,threshold):
-    point = Point(x, y)
-    min_distance = float('inf')
+def postprocess_ub_log(ub_log, aois, margin):
+    df = ub_log.iloc[1:][COLUMNS].reset_index(drop=True)
+    is_event = df["category"].isin(EVENT_CATEGORIES)
+    if not is_event.any():
+        raise ValueError("the UB log has no UI events")
+    df = df.iloc[: is_event[is_event].index.max() + 1].copy()
+    is_event = is_event.loc[df.index]
+    if not (is_event | (df["category"] == "GazeFixation")).all():
+        raise ValueError(f"unknown categories: {set(df['category'])}")
+    for column in ("coordX", "coordY"):  # a malformed coordinate in the UI log becomes an event without target
+        df[column] = pd.to_numeric(df[column], errors="coerce").round(2)
+    if df.loc[~is_event, ["coordX", "coordY"]].isna().any(axis=None):
+        raise ValueError("a gaze fixation has no coordinates")
 
-    for key_group, poly_list in filtered_group_polygons.items():
-        print(poly_list)
-        for poly_info in poly_list:
-            polygon = poly_info["polygon"]
-            print(polygon)
-            distance = polygon.distance(point)
-            if distance <= threshold:
-                distance = 0.0
-            else:
-                distance = distance - threshold
-            min_distance = min(min_distance, distance)  
-    
-    return round(min_distance,2) if min_distance != float('inf') else None  
+    df.insert(0, "index", np.arange(1, len(df) + 1))
+    df["TotalEvents"] = int(is_event.sum())
+    df["Event_Index"] = is_event.cumsum() + (~is_event)  # event each fixation belongs to
+    for column in ("Match_Fixation", "Distance_to_Target_Event", "Group", "Event_AOI_Distance", "Target_Object_List",
+                   "Number_True_Fixation_In_This_Event", "Number_False_Fixation_In_This_Event"):
+        df[column] = pd.Series(None, index=df.index, dtype=object)
 
-def get_polygon_test_object_list_by_threshold(x, y, polygons, threshold):
-    point = Point(x, y)
-    names_within_threshold = []
-    for name, poly_list in polygons.items():
-        for poly_info in poly_list:
-            polygon = poly_info["polygon"]
-            if polygon.distance(point) <= threshold:
-                names_within_threshold.append(poly_info["name"])
-    return names_within_threshold
-
-def calculate_euclidean_distance(x1, y1, x2, y2):
-    return math.sqrt((x2 - x1)**2 + (y2 - y1)**2)
-
-def preprocess_df(df):
-    df = df.iloc[1:] # Eliminar la primera fila del DataFrame
-    # Seleccionar solo las columnas especificadas y la primera columna que indica el rowindex
-    columns_to_keep = ["time:timestamp", "category", "application", "coordX", "coordY", "typed_word", "concept:name"]
-    df = df.reset_index()[["index"] + columns_to_keep]
-    df["TotalEvents"] = len(df[df["category"].isin(["MouseClick", "DoubleMouseClick", "Keyboard"])])
-    # Redondear las columnas coordX y coordY a dos decimales
-    df["coordX"] = df["coordX"].round(2)
-    df["coordY"] = df["coordY"].round(2)
-    # Añadir la columna Gaze_Fixation_target y Gaze_Fixation_id
-    df["Match_Fixation"] = False
-    df["Gaze_Fixation_Index"] = 1
-    df["Match_Fixation"] = df["Match_Fixation"].astype(object)
-    df["Gaze_Fixation_Index"] = df["Gaze_Fixation_Index"].astype(object)
-    df["Distance_to_Target_Event"] = 0.0
-
-    # Encontrar el índice del último evento de MouseClick, Keyboard o DoubleMouseClick
-    last_event_index = df[df["category"].isin(["MouseClick", "Keyboard", "DoubleMouseClick"])].index.max()
-
-    # Eliminar todas las filas cuya categoría sea GazeFixation después del último evento
-    if not pd.isna(last_event_index):
-        df = df.drop(df[(df.index > last_event_index) & (df["category"] == "GazeFixation")].index)
-
+    for i in df.index[is_event]:
+        group, distance = find_target_group(df.at[i, "coordX"], df.at[i, "coordY"], aois)
+        df.at[i, "Match_Fixation"] = "BaselineComponentClick"
+        df.at[i, "Group"], df.at[i, "Event_AOI_Distance"] = group, round(distance, 2)
+        matches = 0
+        fixations = df.index[(df["Event_Index"] == df.at[i, "Event_Index"]) & ~is_event]
+        for k in fixations:
+            point = Point(df.at[k, "coordX"], df.at[k, "coordY"])
+            on_fixation = {name: [aoi for aoi, polygon in g if polygon.distance(point) <= margin] for name, g in aois.items()}
+            df.at[k, "Group"] = next((name for name, hit in on_fixation.items() if hit), None)
+            df.at[k, "Target_Object_List"] = [aoi for hit in on_fixation.values() for aoi in hit]
+            if group is None:  # no target: the fixation cannot be evaluated
+                df.at[k, "Match_Fixation"] = "NotEvaluated"
+                continue
+            error = max(0.0, group_distance(point, aois[group]) - margin)
+            df.at[k, "Match_Fixation"] = str(error == 0)
+            df.at[k, "Distance_to_Target_Event"] = round(error, 2)
+            matches += error == 0
+        if group is not None:
+            df.at[i, "Number_True_Fixation_In_This_Event"] = matches
+            df.at[i, "Number_False_Fixation_In_This_Event"] = len(fixations) - matches
     return df
 
-def postprocess_df(df):
-    df["Match_Fixation"] = df["Match_Fixation"].astype(object)
-    df["Gaze_Fixation_Index"] = df["Gaze_Fixation_Index"].astype(object)
 
-    df.loc[df["category"].isin(["Keyboard", "MouseClick", "DoubleMouseClick"]), "Gaze_Fixation_Index"] = ""
-    df.loc[df["category"].isin(["Keyboard", "MouseClick", "DoubleMouseClick"]), "Match_Fixation"] = "BaselineComponentClick"
-
-    #Eliminar las filas que  tengan "Group" vacío
-    # df = df[df["Group"].notna()]
-
-    if 'index' in df.columns:
-        df = df.drop(columns=["index"])
-
-    # Restablecer el índice
-    df["index"] = 1+np.arange(len(df))
-    # Mover la columna "index" a la primera posición
-    cols = ['index'] + [col for col in df.columns if col != 'index']
-    df = df[cols]
-    
-    return df
-
-def process_RQ_df(df, polygons, threshold):
-    fixation_index = 1
-   
-
-    for i in range(len(df)):
-        if df.loc[i, "category"] == "GazeFixation":
-            df.loc[i, "Gaze_Fixation_Index"] = fixation_index
-
-            # Buscar el primer evento de tipo "Keyboard", "MouseClick" o "DoubleMouseClick" después de la fijación
-            for j in range(i + 1, len(df)):
-                next_event = df.loc[j]
-                if next_event["category"] in ["Keyboard", "MouseClick", "DoubleMouseClick"]:
-                    filtered_groups = filter_polygons_by_point(float(next_event["coordX"]), float(next_event["coordY"]), polygons)
-                    print("filtered groups",filtered_groups)
-                    group = next(iter(filtered_groups), None)
-                    df.at[j, "Group"] = group
-
-                    if group:
-                        # Recorrer todas las fijaciones previas (desde la fijación i hasta el evento j)
-                        for k in range(i, j):
-                            if df.loc[k, "category"] == "GazeFixation":
-                                # Procesar cada fijación
-                                df.at[k, "Match_Fixation"] = is_gaze_fixation_baseline(float(df.loc[k, "coordX"]), float(df.loc[k, "coordY"]), filtered_groups, threshold)
-                                df.at[k, "Group"] = get_polygon_group_by_threshold(float(df.loc[k, "coordX"]), float(df.loc[k, "coordY"]), polygons, threshold)
-                                df.at[k, "Distance_to_Target_Event"] = get_min_distance_to_polygon_group(float(df.loc[k, "coordX"]), float(df.loc[k, "coordY"]), filtered_groups, threshold)
-                                print("distance to target event",df.at[k, "Distance_to_Target_Event"])
-                                print("group:",df.at[k, "Group"])
-                                name_list = get_polygon_test_object_list_by_threshold(float(df.loc[k, "coordX"]), float(df.loc[k, "coordY"]), polygons, threshold)
-                                if "Target_Object_List" not in df.columns:
-                                    df["Target_Object_List"] = None
-                                df.at[k, "Target_Object_List"] = name_list
-                                assign_target_object(df, k, j, name_list)
-                                assign_relevant_fixation(df, k, j, name_list)
-
-                    break
-        elif df.loc[i, "category"] in ["Keyboard", "MouseClick", "DoubleMouseClick"]:
-            fixation_index += 1
-   
-
-    return postprocess_df(df)
+def split_name(stem):
+    """'SQ3_tobii_position_70cm' -> ('SQ3_position_70cm', 'tobii', 70)"""
+    scenario, device, name = stem.split("_", 2)
+    distance = re.search(r"_(\d+)cm$", name)
+    return f"{scenario}_{name}", device, int(distance.group(1)) if distance else OBSERVER_CAMERA_DISTANCE
 
 
+def main(argv=None):
+    parser = argparse.ArgumentParser(description="UB logs -> postprocessed UB logs")
+    parser.add_argument("--in-dir", type=Path, default=DEFAULT_IN_DIR, help="UB logs (default: %(default)s)")
+    parser.add_argument("--out-dir", type=Path, default=DEFAULT_OUT_DIR, help="default: %(default)s")
+    args = parser.parse_args(argv)
 
-# Función auxiliar para asignar el "Target_Object"
-def assign_target_object(df, k, j, name_list):
-    group_j = df.loc[j, "Group"]
-    
-    for name in name_list:
-        if (name == "excel_name" and group_j == "name") or \
-            (name == "excel_position" and group_j == "position") or \
-           (name == "excel_email" and group_j == "email") or  (name == "excel_car_need" and group_j == "car_need"):
-            df.at[k, "Target_Object"] = "Target_Object"
-            df.at[j, "Target_Object"] = "True"
-
-# Función auxiliar para asignar el "RelevantFixation"
-def assign_relevant_fixation(df, k, j, name_list):
-    group_j = df.loc[j, "Group"]
-    
-    for name in name_list:
-        if ((name == "excel_name" or "excel_position" or "excel_email" or "excel_car_need" or "exce") and (group_j == "submit" or group_j == "name" or group_j == "position" or group_j == "email" or group_j == "car_need")):
-            df.at[k, "Relevant_Fixation"] = "True"
-
-def postprocess_RQ3_df(df):
-    df["Number_True_Fixation_In_This_Event"] = ""
-    df["Number_False_Fixation_In_This_Event"] = ""
-    df["Percentage_Fixation_Matching_In_This_Event"] = ""
-
-    true_cont = 0
-    false_cont = 0
-
-    for i in range(len(df)):
-        if df.loc[i, "category"] == "GazeFixation":
-            if df.loc[i, "Match_Fixation"] == "True":
-                true_cont += 1
-            elif df.loc[i, "Match_Fixation"] == "False":
-                false_cont += 1
-        elif df.loc[i, "category"] in ["Keyboard", "MouseClick", "DoubleMouseClick"]:
-            df.at[i, "Number_True_Fixation_In_This_Event"] = true_cont
-            df.at[i, "Number_False_Fixation_In_This_Event"] = false_cont
-            df.at[i, "Percentage_Fixation_Matching_In_This_Event"] = round(((true_cont / (true_cont + false_cont))*100),2)  if (true_cont + false_cont) > 0 else 0
-            true_cont = 0
-            false_cont = 0
-
-    return df
-
-def postprocess_RQ4_df(df, filename):
-    # Procesamientos importantes para RQ4
-    if filename == "RQ4_tobii_rpm.csv" or filename == "RQ4_webgazer_rpm.csv":
-        if "Target_Object" not in df.columns:
-            df["Target_Object"] = ""
-        # Las que tengan Target_Object vacío porque no haya gazefixation con el group en cuestión dependiendo del BaselineComponentClick, como puede ser "name", "position", "email" o "car_need", añadir un False 
-        condition_baseline = (df["Match_Fixation"] == "BaselineComponentClick") & (df["Target_Object"] == "")
-        df.loc[condition_baseline, "Target_Object"] = "False"        
-                
-        # Todas las gazeFixation que no tengan un Relevant_Fixation=True, se les asigna False
-        condition_relevant = (df["Relevant_Fixation"] != "True") & (df["category"] == "GazeFixation")
-        df.loc[condition_relevant, "Relevant_Fixation"] = "False"
-        
-        # Las filas que tengan como match_fixation el BaselineComponentClick y no tengan un Target_Object asignado, se les asigna False
-        condition_target_object_false = (df["Match_Fixation"] == "BaselineComponentClick") & (df["Target_Object"] != "True")
-        df.loc[condition_target_object_false, "Target_Object"] = "False"
-        
-        # El submit no tiene Target_Object. Se deja como NA
-        condition_submit = df["Group"] == "submit"
-        df.loc[condition_submit, "Target_Object"] = "NA"
-        
-        condition_component = df["Match_Fixation"] == "BaselineComponentClick"
-        df.loc[condition_component, "Relevant_Fixation"] = "BaselineComponentClick"
-    
-    return df
-
-def execute(json_path, filename,observer_camera_distance=50):
-    # Cargar los polígonos de las AOIs
-    polygons_json = load_polygons(json_path)
-    # Calcular el umbral de distancia
-    threshold = get_distance_threshold_by_resolution(observer_camera_distance=observer_camera_distance)
-
-    # Procesar los archivos CSV
-    for file in os.listdir(input_dir):
-        if file == filename:
-            input_file_path = os.path.join(input_dir, filename)
-            df = pd.read_csv(input_file_path)
-            preprocessed_df = preprocess_df(df)
-            processed_df = process_RQ_df(preprocessed_df, polygons_json, threshold)
-            postprocessed_df_1 = postprocess_RQ3_df(processed_df)
-            postprocessed_df_2 = postprocess_RQ4_df(postprocessed_df_1, filename)
-            output_file_path = os.path.join(output_dir, filename.replace('.csv', '_postprocessed.csv'))
-            postprocessed_df_2.to_csv(output_file_path, index=False)
-            print(f"Preprocessed DataFrame saved to {output_file_path}")
-
-tests = ["s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8", "s9","s10"]
-
-for i, test in enumerate(tests, start=1):
-    # DEFINIR Directorios de entrada y salida. Elegir tests correspondiente al suejeto
-    input_dir = os.path.join('tests', f'{test}', 'preprocessed')
-    output_dir = os.path.join('tests', f'{test}', 'postprocessed')
-
-    # Crear el directorio de salida si no existe
-    os.makedirs(output_dir, exist_ok=True)
-
-    # Barra de progreso
-    progress = (i / len(tests)) * 100
-    sys.stdout.write(f"\Postprocessing UB Log Progress: [{i}/{len(tests)}] {progress:.2f}%")
-    sys.stdout.flush()
-
-    ### Ejecuciones ###
-    # RQ1 - Static UI elements - %Matching Fixations . Familiy Form Scenario (High and Low density)
-    execute("configuration/01_01_static_form_density_low.json", "SQ1_tobii_form_density_low.csv")
-    execute("configuration/01_01_static_form_density_low.json", "SQ1_webgazer_form_density_low.csv")
-    # execute("configuration/01_02_static_form_density_medium.json", "RQ1_tobii_form_density_medium.csv")
-    # execute("configuration/01_02_static_form_density_medium.json", "RQ1_webgazer_form_density_medium.csv")
-    execute("configuration/01_02_static_form_density_high.json", "SQ1_tobii_form_density_high.csv")
-    execute("configuration/01_02_static_form_density_high.json", "SQ1_webgazer_form_density_high.csv")
-
-    # RQ2 - Alternance UI Element - %Events captured - Buttons click Scenario
-    execute("configuration/02_alternance_buttons.json", "SQ2_tobii_alternance_buttons.csv")
-    execute("configuration/02_alternance_buttons.json", "SQ2_webgazer_alternance_buttons.csv")
-
-    # RQ3 - Position - %Matching Fixations - Medium Density form scenario
-    execute("configuration/03_position.json", "SQ3_tobii_position_50cm.csv")
-    execute("configuration/03_position.json", "SQ3_tobii_position_70cm.csv",70)
-    execute("configuration/03_position.json", "SQ3_tobii_position_90cm.csv",90)
-    execute("configuration/03_position.json", "SQ3_webgazer_position_50cm.csv")
-    execute("configuration/03_position.json", "SQ3_webgazer_position_70cm.csv",70)
-    execute("configuration/03_position.json", "SQ3_webgazer_position_90cm.csv",90)
-
-    # RQ4 - RPM - Time Matching Intersection - RPM Scenario
-    execute("configuration/04_rpm.json", "SQ4_tobii_rpm.csv")
-    execute("configuration/04_rpm.json", "SQ4_webgazer_rpm.csv")
-
-    # RQX (DISCARDED) - Notification - Pop-up Noise Detection - Notification Scenario
-    # Only questions
-    # execute("configuration/03_notification.json", "RQ3_tobii_notification.csv")
-    # execute("configuration/03_notification.json", "RQ3_webgazer_notification.csv")
-    # All container
-    # execute("configuration/03_02_notification_all.json", "RQ3_tobii_notification.csv")
-    # execute("configuration/03_02_notification_all.json", "RQ3_webgazer_notification.csv")
+    files = sorted(args.in_dir.glob("S*/*.csv"))
+    if not files:
+        parser.error(f"no UB logs in {args.in_dir}; run python -m preprocessing.run_preprocessing first")
+    outside, without_target = 0, []
+    for path in files:
+        recording, _, distance = split_name(path.stem)
+        if recording not in CONFIGURATIONS:
+            print(f"  SKIPPED {path.parent.name}/{path.name}: no AOI configuration")
+            continue
+        aois = load_aois(REPO_ROOT / "configuration" / CONFIGURATIONS[recording])
+        result = postprocess_ub_log(pd.read_csv(path), aois, get_distance_threshold_by_resolution(observer_camera_distance=distance))
+        events = result[result["category"].isin(EVENT_CATEGORIES)]
+        outside += int((events["Event_AOI_Distance"].astype(float) > 0).sum())
+        without_target += [f"{path.parent.name}/{path.stem} (event {n})" for n in events.loc[events["Group"].isna(), "Event_Index"]]
+        destination = args.out_dir / path.parent.name / f"{path.stem}_postprocessed.csv"
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        result.to_csv(destination, index=False)
+    print(f"{len(files)} postprocessed UB logs written to {args.out_dir}")
+    print(f"UI events outside every AOI assigned to the nearest one: {outside}")
+    print("UI events without target: " + (", ".join(without_target) or "none"))
 
 
-print("\nCompleted!")
+if __name__ == "__main__":
+    main()

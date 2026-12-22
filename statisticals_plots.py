@@ -1,110 +1,75 @@
-import os
+"""
+Paired differences between both devices (infrared - webcam) with their 95% CI,
+one figure per research question, with the file names used in the paper.
 
+    python statisticals_plots.py [--source FILE] [--out-dir DIR]
+
+The color is the device favored by the difference: a positive one favors the
+infrared device in STMF, EIF and MTMF, and the webcam in MAE (it is an error).
+Percentages and pixels are in separate panels.
+"""
+import argparse
+from pathlib import Path
+
+import matplotlib
+
+matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from matplotlib.lines import Line2D
+
+from plots import DEVICES, INK, MUTED, OUT_DIR, SOURCE
+
+INFRARED, WEBCAM = DEVICES[0][2], DEVICES[1][2]
 
 
-INPUT_CSV = os.path.join("output", "statistics_summary.csv")
-OUTPUT_DIR = os.path.join("output", "statistics_figs")
-
-FAMILY_ORDER = ["RQ1", "RQ2", "RQ3", "RQ4"]
-FAMILY_LABELS = {
-    "RQ1": "SQ1 (TC1,TC2)",
-    "RQ2": "SQ2 (TC3)",
-    "RQ3": "SQ3 (TC4,TC5,TC6)",
-    "RQ4": "SQ4 (TC7)",
-}
-METRIC_ORDER = {"STMF": 0, "MTMF": 0, "EIF": 1, "EITOF": 1, "MAE": 2}
-
-POS_COLOR = "#E97132"
-NEG_COLOR = "#156082"
-GRID_COLOR = "#d0d0d0"
-TEXT_COLOR = "#444444"
+def panel(ax, rows, xlabel):
+    y = np.arange(len(rows))[::-1]
+    for yi, row in zip(y, rows.itertuples()):
+        diff, low, high = row.paired_difference_mean, row.paired_difference_ci95_low, row.paired_difference_ci95_high
+        favors_infrared = (diff < 0) if row.metric == "MAE" else (diff > 0)
+        color = MUTED if diff == 0 else INFRARED if favors_infrared else WEBCAM
+        ax.errorbar(diff, yi, xerr=[[diff - low], [high - diff]], fmt="o", markersize=11, color=color, elinewidth=2.4, capsize=6,
+                    markerfacecolor=color if row.p_value_holm < 0.05 else "white", markeredgewidth=1.8)
+    ax.axvline(0, color=MUTED, linestyle="--", linewidth=1.2, zorder=0)
+    ax.set_yticks(y, [f"{r.contrast} · {r.metric}" + (f" (n = {r.n_pairs})" if r.n_pairs != 10 else "") for r in rows.itertuples()])
+    ax.set_ylim(-0.7, len(rows) - 0.3)
+    ax.set_xlabel(xlabel)
+    ax.grid(axis="x", linestyle="--", alpha=0.5)
+    ax.margins(x=0.08)
 
 
-def ensure_output_dir():
-    os.makedirs(OUTPUT_DIR, exist_ok=True)
-
-
-def load_results():
-    if not os.path.exists(INPUT_CSV):
-        raise FileNotFoundError(f"Missing {INPUT_CSV}. Run python statistics.py first.")
-    return pd.read_csv(INPUT_CSV)
-
-
-def format_ci(mean, low, high):
-    if pd.isna(low) or pd.isna(high):
-        return f"{mean:.1f}"
-    return f"{mean:.1f} [{low:.1f}, {high:.1f}]"
-
-
-def make_family_plot(frame, family):
-    rows = frame[frame["family"] == family].copy()
-    if rows.empty:
-        return None
-
-    rows = rows.assign(
-        contrast_num=rows["contrast"].str.replace("TC", "", regex=False).astype(int),
-        metric_rank=rows["metric"].map(METRIC_ORDER).fillna(99).astype(int),
-    ).sort_values(["contrast_num", "metric_rank", "metric"])
-
-    n_rows = len(rows)
-    fig_h = max(5.0, 1.05 * n_rows + 2.0)
-    fig, ax = plt.subplots(figsize=(15, fig_h), dpi=300)
-
-    y_positions = np.arange(n_rows)[::-1]
-    x_min = np.nanmin(rows["paired_difference_ci95_low"].to_numpy(dtype=float))
-    x_max = np.nanmax(rows["paired_difference_ci95_high"].to_numpy(dtype=float))
-    x_pad = max(5.0, 0.15 * max(abs(x_min), abs(x_max), 1.0))
-
-    for y, (_, row) in zip(y_positions, rows.iterrows()):
-        diff = float(row["paired_difference_mean"])
-        low = float(row["paired_difference_ci95_low"])
-        high = float(row["paired_difference_ci95_high"])
-        color = POS_COLOR if diff >= 0 else NEG_COLOR
-        ax.errorbar(
-            diff,
-            y,
-            xerr=[[diff - low], [high - diff]],
-            fmt="o",
-            markersize=9,
-            color=color,
-            ecolor=color,
-            elinewidth=2.2,
-            capsize=5,
-            markerfacecolor=color if float(row["p_value_holm"]) < 0.05 else "white",
-            markeredgecolor=color,
-            markeredgewidth=1.4,
-        )
-
-    ax.axvline(0, color="#666666", linestyle="--", linewidth=1)
-    ax.set_xlim(x_min - x_pad, x_max + x_pad)
-    ax.set_ylim(-0.8, n_rows - 0.2)
-    ax.set_yticks(y_positions)
-    ax.set_yticklabels([f"{row['contrast']} · {row['metric']}" for _, row in rows.iterrows()], fontsize=22, color=TEXT_COLOR)
-    ax.set_xlabel("Positive values favor Infrared Device (Tobii Spark Pro); negative values favor Webcam Device (WebGazer).", fontsize=16, color=TEXT_COLOR)
-    ax.tick_params(axis="x", labelsize=16, colors=TEXT_COLOR)
-    ax.grid(axis="x", linestyle="--", alpha=0.35, color=GRID_COLOR)
-
-
-    out_path = os.path.join(OUTPUT_DIR, f"{family}_paired_differences.png")
-    fig.tight_layout(rect=[0, 0.03, 1, 1])
-    fig.savefig(out_path, bbox_inches="tight")
+def make_figure(rows, path):
+    is_mae = rows["metric"] == "MAE"
+    parts = [(rows[~is_mae], "Infrared − Webcam (percentage points)"), (rows[is_mae], "Infrared − Webcam (px)")]
+    parts = [p for p in parts if len(p[0])]
+    height = 1.8 + 0.75 * max(len(p[0]) for p in parts)
+    fig, axes = plt.subplots(1, len(parts), figsize=(8 * len(parts) + 1, height), squeeze=False)
+    for ax, (part, xlabel) in zip(axes[0], parts):
+        panel(ax, part, xlabel)
+    fig.tight_layout(w_pad=2)
+    handles = [
+        Line2D([], [], marker="o", color=INFRARED, markersize=11, linewidth=2.4, label="Favors infrared"),
+        Line2D([], [], marker="o", color=WEBCAM, markersize=11, linewidth=2.4, label="Favors webcam"),
+        Line2D([], [], marker="o", color=INK, linestyle="", markersize=11, label="p < 0.05"),
+        Line2D([], [], marker="o", color=INK, linestyle="", markerfacecolor="white", markersize=11, label="not significant"),
+    ]
+    fig.legend(handles=handles, loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=4 if len(parts) > 1 else 2, frameon=False)
+    fig.savefig(path, bbox_inches="tight", facecolor="white")
     plt.close(fig)
-    return out_path
 
 
-def main():
-    ensure_output_dir()
-    results = load_results()
-    outputs = []
-    for family in FAMILY_ORDER:
-        out = make_family_plot(results, family)
-        if out:
-            outputs.append(out)
-            print(f"Wrote {out}")
-    print(f"Generated {len(outputs)} statistical figures")
+def main(argv=None):
+    parser = argparse.ArgumentParser(description="Figures of the paired differences")
+    parser.add_argument("--source", type=Path, default=SOURCE, help="default: %(default)s")
+    parser.add_argument("--out-dir", type=Path, default=OUT_DIR, help="default: %(default)s")
+    args = parser.parse_args(argv)
+    args.out_dir.mkdir(parents=True, exist_ok=True)
+    for family, rows in pd.read_csv(args.source).groupby("family"):
+        path = args.out_dir / f"{family.replace('SQ', 'RQ')}_paired_differences.png"
+        make_figure(rows, path)
+        print(f"  {path.name}")
 
 
 if __name__ == "__main__":

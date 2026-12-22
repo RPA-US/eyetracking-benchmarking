@@ -11,8 +11,6 @@ DOI: WIP
 - [Andrés Jiménez Ramírez](https://scholar.google.com/citations?user=qxRi-4gAAAAJ&hl=es&oi=ao)
 - [José González Enríquez](https://scholar.google.com/citations?user=uMfdKyEAAAAJ&hl=es&oi=ao)
 
-The data is located in the tests folder after the execution is done.
-
 To execute this, you can create a virtual environment:
 
 Create a virtual environment in the current folder:
@@ -46,48 +44,33 @@ pip install -r requirements.txt
 
 ## Running the Project
 
-To run the project, execute next scripts:
-
-0. (Optional) To regenerate the "preprocessed raw data" (UB logs) from the raw recordings and compare them with the published ones, see [preprocessing/README.md](preprocessing/README.md):
+The dataset (`raw_data`) is expected next to this repository. From the root of the repository:
 
 ```bash
-python -m preprocessing.run_preprocessing
-python -m preprocessing.verify_preprocessing
+python -m preprocessing.run_preprocessing   # raw_data -> UB logs (preprocessing/output/preprocessed_data)
+python metrics.py                           # UB logs -> postprocessed UB logs (output/postprocessed_data)
+python results.py                           # -> metrics per recording (data/combined_data.csv)
+python statistics.py                        # -> tables of the paper (paper_results/tables)
+python plots.py                             # -> figures of the paper (paper_results/figs)
+python statisticals_plots.py                # -> figures of the paired differences (paper_results/figs)
 ```
 
-1. To process "preprocessed raw data":
+The whole chain takes about one minute. The rules used to compute the metrics are documented at the top of `metrics.py` and `results.py`.
 
-```bash
-python metrics.py
-```
-2. To obtain results from postprocessed data:
+Optional:
 
-```bash
-python results.py
-```
-
-3. To run plots, you need to install latex, ghostscript and dvipng binaries packages to proceed
-
-https://miktex.org/download
-https://ghostscript.com/
-https://www.nongnu.org/dvipng/
-
-Now you can execute this script to obtain plots:
-
-```bash
-python plots.py
-```
+- `supplementary_analyses.py`: sampling rate, device order and sensitivity (the commands it needs are in the file).
+- `plots_questionnaire.py`: figures of the questionnaire. It needs [LaTeX](https://miktex.org/download), [ghostscript](https://ghostscript.com/) and [dvipng](https://www.nongnu.org/dvipng/).
+- To regenerate the published `preprocessed_data` and compare it, see [preprocessing/README.md](preprocessing/README.md).
 
 ## Project Structure
 
-- `configuration/`: Contains JSON configuration files for determined scenarios.
-- `preprocessing/`: Regenerates the preprocessed data (UB logs) from the raw recordings: AGOSUITRACK post-processing of the Tobii gaze data and UBGI / ScreenRPA fixation detection and merge with the UI log.
-- `metrics.py`: Contains functions for processing and analyzing metrics.
-- `results.py`: Handles the results of the analysis.
-- `plots.py` : Plots are generated from the analysis.
-- `run.py`: Main script to execute the project.
-- `settings.py`: Configuration settings for the project.
-- `tests/`: Contains test data and the results of the execution.
+- `configuration/`: areas of interest (AOIs) of each scenario.
+- `preprocessing/`: from the raw recordings to the UB logs: AGOSUITRACK post-processing of the Tobii gaze data and UBGI / ScreenRPA fixation detection and merge with the UI log.
+- `metrics.py`, `results.py`, `statistics.py`, `plots.py`, `statisticals_plots.py`: see above.
+- `settings.py`: screen and visual angle (1 degree, for both the fixation detection and the AOI margin).
+- `data/combined_data.csv`: metrics of every recording. `paper_results/`: tables and figures.
+- `tests/`, `data/data_collection/`: files of the first submission. They are not used by the scripts; some files in `tests/` belong to a different participant.
 
 ## License
 

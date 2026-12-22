@@ -33,7 +33,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from .run_preprocessing import DEFAULT_OUT_DIR, REPO_ROOT
+from .run_preprocessing import PUBLISHED_OUT_DIR, REPO_ROOT
 
 DEFAULT_REFERENCE_DIR = REPO_ROOT.parent / "preprocessed_data"
 IGNORED_COLUMNS = ("typed_word",)
@@ -137,7 +137,7 @@ def compare(generated_path, reference_path, is_webgazer):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.strip().splitlines()[0])
-    parser.add_argument("--generated", type=Path, default=DEFAULT_OUT_DIR, help="UB logs written by run_preprocessing (default: %(default)s)")
+    parser.add_argument("--generated", type=Path, default=PUBLISHED_OUT_DIR, help="UB logs written by run_preprocessing (default: %(default)s)")
     parser.add_argument("--reference", type=Path, default=DEFAULT_REFERENCE_DIR, help="published UB logs (default: %(default)s)")
     parser.add_argument("--report", type=Path, default=None, help="CSV report (default: <generated>/../verification_report.csv)")
     args = parser.parse_args(argv)
