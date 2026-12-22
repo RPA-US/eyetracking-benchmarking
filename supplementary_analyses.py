@@ -1,7 +1,7 @@
 """
 Additional analyses requested by the reviewers.
 
-    python supplementary_analyses.py
+    python supplementary_analyses.py [--raw-dir DIR] [--out-file FILE]
 
 1. Sampling rate: infrared data reduced to 30 Hz (the rate of WebGazer) vs. webcam.
 2. Device order: which device each participant used first (start time of the
@@ -16,9 +16,11 @@ Additional analyses requested by the reviewers.
 
 TC6 is left out of (1): too few infrared samples were recorded at 90 cm.
 """
+import argparse
 import importlib.util
 import json
 import sys
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -61,11 +63,11 @@ def sampling_rate(data):
     return markdown(rows)
 
 
-def first_devices():
+def first_devices(raw_dir):
     """{subject: (first device, interleaved?)} from the start time of every recording."""
     starts = []
-    for path in RAW_DIR.glob("SQ*/S*/*/**/*_properties.json"):
-        parts = path.relative_to(RAW_DIR).parts
+    for path in raw_dir.glob("SQ*/S*/*/**/*_properties.json"):
+        parts = path.relative_to(raw_dir).parts
         starts.append((parts[1], parts[2].split("_")[0], json.loads(path.read_text(encoding="utf-8"))["SlideShowStartDateTime"]))
     starts = pd.DataFrame(starts, columns=["Subject", "Device", "Start"]).assign(Start=lambda d: pd.to_datetime(d["Start"], format="ISO8601"))
     order = {}
@@ -74,8 +76,8 @@ def first_devices():
     return order
 
 
-def device_order(data):
-    order = first_devices()
+def device_order(data, raw_dir):
+    order = first_devices(raw_dir)
     groups = {d: sorted((s for s, (first, _) in order.items() if first == d), key=lambda s: int(s[1:])) for d in ("tobii", "webgazer")}
     text = [f"Infrared first: {', '.join(groups['tobii'])} ({len(groups['tobii'])}). Webcam first: {', '.join(groups['webgazer'])} "
             f"({len(groups['webgazer'])}). Devices not recorded in two separate blocks: "
@@ -107,7 +109,13 @@ def minimum_detectable_effect(n=10, power=0.8, simulations=4000):
     return markdown(rows)
 
 
-def main():
+def main(argv=None):
+    parser = argparse.ArgumentParser(description="Additional analyses requested by the reviewers")
+    parser.add_argument("--raw-dir", type=Path, default=RAW_DIR, help="recordings used for the device order (default: %(default)s)")
+    parser.add_argument("--out-file", type=Path, default=OUT_FILE, help="default: %(default)s")
+    args = parser.parse_args(argv)
+    if not any(args.raw_dir.glob("SQ*/S*")):
+        parser.error(f"no recordings in {args.raw_dir}")
     data = pd.read_csv(paper.SOURCE_CSV)
     text = f"""# Supplementary analyses
 
@@ -119,13 +127,13 @@ p values are uncorrected.
 
 ## 2. Order of the devices
 
-{device_order(data)}
+{device_order(data, args.raw_dir)}
 
 ## 3. Sensitivity of a paired design with n = 10 (80% power)
 
 {minimum_detectable_effect()}
 """
-    OUT_FILE.write_text(text, encoding="utf-8")
+    args.out_file.write_text(text, encoding="utf-8")
     print(text)
 
 

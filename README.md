@@ -11,7 +11,7 @@ DOI: WIP
 - [Andrés Jiménez Ramírez](https://scholar.google.com/citations?user=qxRi-4gAAAAJ&hl=es&oi=ao)
 - [José González Enríquez](https://scholar.google.com/citations?user=uMfdKyEAAAAJ&hl=es&oi=ao)
 
-To execute this, you can create a virtual environment:
+To execute this, you can create a virtual environment (tested with Python 3.10 and the versions in `requirements.txt`):
 
 Create a virtual environment in the current folder:
 
@@ -44,7 +44,7 @@ pip install -r requirements.txt
 
 ## Running the Project
 
-The dataset (`raw_data`) is expected next to this repository. From the root of the repository:
+The dataset (`raw_data`) is expected next to this repository; `run_preprocessing` and `supplementary_analyses.py` accept another location with `--raw-dir`. From the root of the repository:
 
 ```bash
 python -m preprocessing.run_preprocessing   # raw_data -> UB logs (preprocessing/output/preprocessed_data)
