@@ -48,6 +48,13 @@ pip install -r requirements.txt
 
 To run the project, execute next scripts:
 
+0. (Optional) To regenerate the "preprocessed raw data" (UB logs) from the raw recordings and compare them with the published ones, see [preprocessing/README.md](preprocessing/README.md):
+
+```bash
+python -m preprocessing.run_preprocessing
+python -m preprocessing.verify_preprocessing
+```
+
 1. To process "preprocessed raw data":
 
 ```bash
@@ -74,6 +81,7 @@ python plots.py
 ## Project Structure
 
 - `configuration/`: Contains JSON configuration files for determined scenarios.
+- `preprocessing/`: Regenerates the preprocessed data (UB logs) from the raw recordings: AGOSUITRACK post-processing of the Tobii gaze data and UBGI / ScreenRPA fixation detection and merge with the UI log.
 - `metrics.py`: Contains functions for processing and analyzing metrics.
 - `results.py`: Handles the results of the analysis.
 - `plots.py` : Plots are generated from the analysis.
