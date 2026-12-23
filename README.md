@@ -10,6 +10,10 @@ DOI: https://doi.org/10.5281/zenodo.25546649
 - [Andrés Jiménez Ramírez](https://scholar.google.com/citations?user=qxRi-4gAAAAJ&hl=es&oi=ao)-(https://orcid.org/0000-0001-8657-992X)
 - [José González Enríquez](https://scholar.google.com/citations?user=uMfdKyEAAAAJ&hl=es&oi=ao)-(https://orcid.org/0000-0002-2631-5890)
 
+## Acknowledgments
+
+This research was supported by the MERIS project PID2025-168494OB-C31 funded by MICIU/AEI/10.13039/501100011033.
+
 ## Reproducibility
 
 Steps 1–8 reproduce the reference analysis of SQ1–SQ4 from raw recordings. Run the commands from the repository root in order.
@@ -156,6 +160,4 @@ python supplementary_analyses.py
 - `settings.py`: screen and visual angle (1 degree, for both the fixation detection and the AOI margin).
 - `data/combined_data.csv`: metrics of every recording. `paper_results/`: tables and figures.
 
-## Acknowledgments
 
-This research was supported by the MERIS project PID2025-168494OB-C31 funded by MICIU/AEI/10.13039/501100011033.
