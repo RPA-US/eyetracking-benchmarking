@@ -5,10 +5,10 @@ Analyzing experimental data comparing the performance of professional eyetracker
 Publication Name: Comparing Infrared and Webcam Eye Tracking for User Behavior Mining in Office Contexts
 Journal: WIP
 DOI: https://doi.org/10.5281/zenodo.25546649
-- [Manuel García-Romero](https://scholar.google.com/citations?hl=es&user=eu0urvcAAAAJ)(https://orcid.org/0000-0003-2113-3497)
-- [Antonio Martínez-Rojas](https://scholar.google.com/citations?user=qhMxtwMAAAAJ&hl=es&oi=ao)(https://orcid.org/0000-0002-2782-9893)
-- [Andrés Jiménez Ramírez](https://scholar.google.com/citations?user=qxRi-4gAAAAJ&hl=es&oi=ao)(https://orcid.org/0000-0001-8657-992X)
-- [José González Enríquez](https://scholar.google.com/citations?user=uMfdKyEAAAAJ&hl=es&oi=ao)(https://orcid.org/0000-0002-2631-5890)
+- [Manuel García-Romero](https://scholar.google.com/citations?hl=es&user=eu0urvcAAAAJ)-(https://orcid.org/0000-0003-2113-3497)
+- [Antonio Martínez-Rojas](https://scholar.google.com/citations?user=qhMxtwMAAAAJ&hl=es&oi=ao)-(https://orcid.org/0000-0002-2782-9893)
+- [Andrés Jiménez Ramírez](https://scholar.google.com/citations?user=qxRi-4gAAAAJ&hl=es&oi=ao)-(https://orcid.org/0000-0001-8657-992X)
+- [José González Enríquez](https://scholar.google.com/citations?user=uMfdKyEAAAAJ&hl=es&oi=ao)-(https://orcid.org/0000-0002-2631-5890)
 
 ## Reproducibility
 
