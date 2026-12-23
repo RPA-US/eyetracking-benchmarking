@@ -12,7 +12,7 @@ DOI: https://doi.org/10.5281/zenodo.25546649
 
 ## Reproducibility
 
-Steps 1–8 reproduce the reference analysis of SQ1–SQ4 from raw recordings. Run the commands from the repository root in order. No GPU or eye tracker is required. Only the historical SQ5 plots in step 8 require LaTeX, Ghostscript and dvipng.
+Steps 1–8 reproduce the reference analysis of SQ1–SQ4 from raw recordings. Run the commands from the repository root in order.
 
 ### Step 1. Get the code
 
