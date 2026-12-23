@@ -1,0 +1,130 @@
+{
+    "elements": [
+        {
+            "id": 1,
+            "group": "name",
+            "name": "name_caption",
+            "type": "text",
+            "shape": "rectangle",
+            "dimensions": ["1107,345", "1267,345", "1267,363", "1107,363"],
+            "centroid": "1201,354"
+        },
+        {
+            "id": 2,
+            "group": "name",
+            "name": "name",
+            "type": "text_input",
+            "shape": "rectangle",
+            "dimensions": ["1107,397", "1430,397", "1430,440", "1107,440"],
+            "centroid": "1282.5,411"
+        },
+        {
+            "id": 3,
+            "group": "position",
+            "name": "position_caption",
+            "type": "text",
+            "shape": "rectangle",
+            "dimensions": ["1107,496", "1198,496", "1198,513", "1107,513"],
+            "centroid": "1166.5,504.5"
+        },
+        {
+            "id": 4,
+            "group": "position",
+            "name": "position",
+            "type": "text_input",
+            "shape": "rectangle",
+            "dimensions": ["1107,531", "1429,531", "1429,603", "1107,603"],
+            "centroid": "1282,563"
+        },
+        {
+            "id": 5,
+            "group": "email",
+            "name": "email_caption",
+            "type": "text",
+            "shape": "rectangle",
+            "dimensions": ["1107,645", "1178,645", "1178,664", "1107,664"],
+            "centroid": "1156.5,654.5"
+        },
+        {
+            "id": 6,
+            "group": "email",
+            "name": "email",
+            "type": "text_input",
+            "shape": "rectangle",
+            "dimensions": ["1107,680", "1431,680", "1431,755", "1107,755"],
+            "centroid": "1283,713.5"
+        },
+        {
+            "id": 7,
+            "group": "car_need",
+            "name": "car_need_caption",
+            "type": "text",
+            "shape": "rectangle",
+            "dimensions": ["1107,795", "1356,795", "1356,815", "1107,815"],
+            "centroid": "1245.5,805"
+        },
+        {
+            "id": 8,
+            "group": "car_need",
+            "name": "car_need_yes",
+            "type": "radio",
+            "shape": "rectangle",
+            "dimensions": ["1107,832", "1185,832", "1185,874", "1107,874"],
+            "centroid": "1160,853"
+        },
+        {
+            "id": 9,
+            "group": "car_need",
+            "name": "car_need_no",
+            "type": "radio",
+            "shape": "rectangle",
+            "dimensions": ["1107,875", "1185,875", "1185,918", "1107,918"],
+            "centroid": "1160,892.5"
+        },
+        {
+            "id": 10,
+            "group": "submit",
+            "name": "submit",
+            "type": "button",
+            "shape": "rectangle",
+            "dimensions": ["1107,950", "1201,950", "1201,1022", "1107,1022"],
+            "centroid": "1156,1003.5"
+        },
+        {
+            "id": 11,
+            "group": "name",
+            "name": "excel_name",
+            "type": "text",
+            "shape": "rectangle",
+            "dimensions": ["37,265", "937,265", "937,290", "37,290"],
+            "centroid": "487,277.5"
+        },
+        {
+            "id": 12,
+            "group": "position",
+            "name": "excel_position",
+            "type": "text",
+            "shape": "rectangle",
+            "dimensions": ["37,318", "937,318", "937,342", "37,342"],
+            "centroid": "487,330"
+        },
+        {
+            "id": 13,
+            "group": "email",
+            "name": "excel_email",
+            "type": "text",
+            "shape": "rectangle",
+            "dimensions": ["37,291", "937,291", "937,317", "37,317"],
+            "centroid": "487,304"
+        },
+        {
+            "id": 14,
+            "group": "car_need",
+            "name": "excel_car_need",
+            "type": "text",
+            "shape": "rectangle",
+            "dimensions": ["37,346", "937,346", "937,368", "37,368"],
+            "centroid": "487,357"
+        }
+    ]
+}

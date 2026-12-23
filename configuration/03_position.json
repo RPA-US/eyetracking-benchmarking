@@ -1,0 +1,94 @@
+{
+    "elements": [
+        {
+            "id": 1,
+            "group": "name",
+            "name": "name_caption",
+            "type": "text",
+            "shape": "rectangle",
+            "dimensions": ["630,352", "785,352", "785,372", "630,372"],
+            "centroid": "54,222"
+        },
+        {
+            "id": 2,
+            "group": "name",
+            "name": "name_input",
+            "type": "text_input",
+            "shape": "rectangle",
+            "dimensions": ["630,386", "954,386", "954,450", "630,450"],
+            "centroid": "1865,222"
+        },
+        {
+            "id": 3,
+            "group": "position",
+            "name": "position_caption",
+            "type": "text",
+            "shape": "rectangle",
+            "dimensions": ["630,504", "717,504", "717,520", "630,520"],
+            "centroid": "54,604"
+        },
+        {
+            "id": 4,
+            "group": "position",
+            "name": "position_input",
+            "type": "text_input",
+            "shape": "rectangle",
+            "dimensions": ["630,525", "951,525", "951,601", "630,601"],
+            "centroid": "1865,604"
+        },
+        {
+            "id": 5,
+            "group": "email",
+            "name": "email_caption",
+            "type": "text",
+            "shape": "rectangle",
+            "dimensions": ["630,655", "699,655", "699,670", "630,670"],
+            "centroid": "960,604"
+        },
+        {
+            "id": 6,
+            "group": "email",
+            "name": "email_input",
+            "type": "text_input",
+            "shape": "rectangle",
+            "dimensions": ["630,680", "951,680", "951,750", "630,750"],
+            "centroid": "54,985"
+        },
+        {
+            "id": 7,
+            "group": "car_need",
+            "name": "car_need_caption",
+            "type": "text",
+            "shape": "rectangle",
+            "dimensions": ["630,802", "876,802", "876,821", "630,821"],
+            "centroid": "1865,985"
+        },
+        {
+            "id": 8,
+            "group": "car_need",
+            "name": "car_need_yes",
+            "type": "radio",
+            "shape": "rectangle",
+            "dimensions": ["630,833", "702,833", "702,889", "630,889"],
+            "centroid": "960,985"
+        },
+        {
+            "id": 9,
+            "group": "car_need",
+            "name": "car_need_no",
+            "type": "radio",
+            "shape": "rectangle",
+            "dimensions": ["630,890", "712,890", "712,955", "630,955"],
+            "centroid": "960,1057"
+        },
+        {
+            "id": 10,
+            "group": "submit",
+            "name": "submit",
+            "type": "button",
+            "shape": "rectangle",
+            "dimensions": ["630,959", "722,959", "722,1030", "630,1030"],
+            "centroid": "960,1130"
+        }
+    ]
+}

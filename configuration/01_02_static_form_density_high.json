@@ -1,0 +1,633 @@
+{
+    "elements": [
+        {
+            "group": "name_surname",
+            "name": "name",
+            "type": "inputText",
+            "dimensions": [
+                "164,207",
+                "408,207",
+                "408,301",
+                "164,301"
+            ],
+            "shape": "rectangle",
+            "id": 1,
+            "centroid": ","
+        },
+        {
+            "group": "name_surname",
+            "name": "surname",
+            "type": "inputText",
+            "dimensions": [
+                "582,212",
+                "918,212",
+                "918,301",
+                "582,301"
+            ],
+            "shape": "rectangle",
+            "id": 2,
+            "centroid": ","
+        },
+        {
+            "group": "email_city",
+            "name": "email",
+            "type": "inputText",
+            "dimensions": [
+                "997,212",
+                "1241,212",
+                "1241,301",
+                "997,301"
+            ],
+            "shape": "rectangle",
+            "id": 3,
+            "centroid": "1079,292"
+        },
+        {
+            "group": "email_city",
+            "name": "city",
+            "type": "inputText",
+            "dimensions": [
+                "1511,209",
+                "1754,209",
+                "1754,301",
+                "1511,301"
+            ],
+            "shape": "rectangle",
+            "id": 4,
+            "centroid": "1552,294"
+        },
+        {
+            "group": "age_years",
+            "name": "age",
+            "type": "inputText",
+            "dimensions": [
+                "164,343",
+                "408,343",
+                "408,425",
+                "164,425"
+            ],
+            "shape": "rectangle",
+            "id": 5,
+            "centroid": "320,412"
+        },
+        {
+            "group": "age_years",
+            "name": "years",
+            "type": "inputText",
+            "dimensions": [
+                "676,343",
+                "918,343",
+                "918,425",
+                "676,425"
+            ],
+            "shape": "rectangle",
+            "id": 6,
+            "centroid": ","
+        },
+        {
+            "group": "country",
+            "name": "country_caption",
+            "type": "text",
+            "dimensions": [
+                "996,322",
+                "1755,322",
+                "1755,341",
+                "996,341"
+            ],
+            "shape": "rectangle",
+            "id": 7,
+            "centroid": ","
+        },
+        {
+            "group": "country",
+            "name": "flag_us",
+            "type": "imageButton",
+            "dimensions": [
+                "998,352",
+                "1049,352",
+                "1049,425",
+                "998,425"
+            ],
+            "shape": "rectangle",
+            "id": 8,
+            "centroid": "931,426"
+        },
+        {
+            "group": "country",
+            "name": "flag_france",
+            "type": "imageButton",
+            "dimensions": [
+                "1174,352",
+                "1124,352",
+                "1124,425",
+                "1174,425"
+            ],
+            "shape": "rectangle",
+            "id": 9,
+            "centroid": "1015,426"
+        },
+        {
+            "group": "country",
+            "name": "flag_germany",
+            "type": "imageButton",
+            "dimensions": [
+                "1351,353",
+                "1401,353",
+                "1401,425",
+                "1351,425"
+            ],
+            "shape": "rectangle",
+            "id": 10,
+            "centroid": "1103,426"
+        },
+        {
+            "group": "country",
+            "name": "flag_italy",
+            "type": "imageButton",
+            "dimensions": [
+                "1526,353",
+                "1578,353",
+                "1578,425",
+                "1526,425"
+            ],
+            "shape": "rectangle",
+            "id": 11,
+            "centroid": "1189,425"
+        },
+        {
+            "group": "country",
+            "name": "flag_spain",
+            "type": "imageButton",
+            "dimensions": [
+                "1701,353",
+                "1754,353",
+                "1754,425",
+                "1701,425"
+            ],
+            "shape": "rectangle",
+            "id": 12,
+            "centroid": ","
+        },
+        {
+            "group": "account",
+            "name": "account_caption",
+            "type": "text",
+            "dimensions": [
+                "164,471",
+                "919,471",
+                "919,489",
+                "164,489"
+            ],
+            "shape": "rectangle",
+            "id": 13,
+            "centroid": ","
+        },
+        {
+            "group": "account",
+            "name": "active_instagram_account",
+            "type": "switch",
+            "dimensions": [
+                "165,493",
+                "214,493",
+                "214,575",
+                "165,575"
+            ],
+            "shape": "rectangle",
+            "id": 14,
+            "centroid": ","
+        },
+        {
+            "group": "account",
+            "name": "active_linkedin_account",
+            "type": "switch",
+            "dimensions": [
+                "342,493",
+                "390,493",
+                "390,575",
+                "342,575"
+            ],
+            "shape": "rectangle",
+            "id": 15,
+            "centroid": ","
+        },
+        {
+            "group": "account",
+            "name": "active_tiktok_account",
+            "type": "switch",
+            "dimensions": [
+                "519,493",
+                "567,493",
+                "567,575",
+                "519,575"
+            ],
+            "shape": "rectangle",
+            "id": 16,
+            "centroid": ","
+        },
+        {
+            "group": "account",
+            "name": "active_twitter_account",
+            "type": "switch",
+            "dimensions": [
+                "679,493",
+                "743,493",
+                "743,575",
+                "679,575"
+            ],
+            "shape": "rectangle",
+            "id": 17,
+            "centroid": ","
+        },
+        {
+            "group": "account",
+            "name": "active_account_snapchat",
+            "type": "switch",
+            "dimensions": [
+                "869,493",
+                "919,493",
+                "919,575",
+                "869,575"
+            ],
+            "shape": "rectangle",
+            "id": 18,
+            "centroid": ","
+        },
+        {
+            "group": "gender",
+            "name": "gender_caption",
+            "type": "text",
+            "dimensions": [
+                "997,472",
+                "1754,472",
+                "1754,489",
+                "997,489"
+            ],
+            "shape": "rectangle",
+            "id": 19,
+            "centroid": ","
+        },
+        {
+            "group": "gender",
+            "name": "other",
+            "type": "radioButton",
+            "dimensions": [
+                "998,492",
+                "1064,492",
+                "1064,575",
+                "998,575"
+            ],
+            "shape": "rectangle",
+            "id": 20,
+            "centroid": "917,562"
+        },
+        {
+            "group": "gender",
+            "name": "nonbinary",
+            "type": "radioButton",
+            "dimensions": [
+                "1144,492",
+                "1254,492",
+                "1254,575",
+                "1144,575"
+            ],
+            "shape": "rectangle",
+            "id": 21,
+            "centroid": ","
+        },
+        {
+            "group": "gender",
+            "name": "fluid",
+            "type": "radioButton",
+            "dimensions": [
+                "1333,492",
+                "1499,492",
+                "1499,575",
+                "1333,575"
+            ],
+            "shape": "rectangle",
+            "id": 22,
+            "centroid": "1148,561"
+        },
+        {
+            "group": "gender",
+            "name": "female",
+            "type": "radioButton",
+            "dimensions": [
+                "1536,492",
+                "1616,492",
+                "1616,575",
+                "1536,575"
+            ],
+            "shape": "rectangle",
+            "id": 23,
+            "centroid": ","
+        },
+        {
+            "group": "gender",
+            "name": "male",
+            "type": "radioButton",
+            "dimensions": [
+                "1693,492",
+                "1753,492",
+                "1753,575",
+                "1693,575"
+            ],
+            "shape": "rectangle",
+            "id": 24,
+            "centroid": ","
+        },
+        {
+            "group": "civil_status",
+            "name": "civil_status_caption",
+            "type": "text",
+            "dimensions": [
+                "165,609",
+                "920,609",
+                "920,702",
+                "165,702"
+            ],
+            "shape": "rectangle",
+            "id": 25,
+            "centroid": ","
+        },
+        {
+            "group": "civil_status",
+            "name": "widowed",
+            "type": "radioButton",
+            "dimensions": [
+                "165,629",
+                "259,629",
+                "259,702",
+                "165,702"
+            ],
+            "shape": "rectangle",
+            "id": 26,
+            "centroid": ","
+        },
+        {
+            "group": "civil_status",
+            "name": "separated",
+            "type": "radioButton",
+            "dimensions": [
+                "344,629",
+                "445,629",
+                "445,702",
+                "344,702"
+            ],
+            "shape": "rectangle",
+            "id": 27,
+            "centroid": "427,705"
+        },
+        {
+            "group": "civil_status",
+            "name": "single",
+            "type": "radioButton",
+            "dimensions": [
+                "529,629",
+                "600,629",
+                "600,702",
+                "529,702"
+            ],
+            "shape": "rectangle",
+            "id": 28,
+            "centroid": ","
+        },
+        {
+            "group": "civil_status",
+            "name": "married",
+            "type": "radioButton",
+            "dimensions": [
+                "686,629",
+                "767,629",
+                "767,702",
+                "686,702"
+            ],
+            "shape": "rectangle",
+            "id": 29,
+            "centroid": "617,705"
+        },
+        {
+            "group": "civil_status",
+            "name": "other_status",
+            "type": "radioButton",
+            "dimensions": [
+                "852,629",
+                "920,629",
+                "920,702",
+                "852,702"
+            ],
+            "shape": "rectangle",
+            "id": 30,
+            "centroid": ","
+        },
+        {
+            "group": "preferences",
+            "name": "preferences_caption",
+            "type": "text",
+            "dimensions": [
+                "997,610",
+                "1756,610",
+                "1756,628",
+                "997,628"
+            ],
+            "shape": "rectangle",
+            "id": 31,
+            "centroid": ","
+        },
+        {
+            "group": "preferences",
+            "name": "preference_photography",
+            "type": "checkbox",
+            "dimensions": [
+                "998,629",
+                "1119,629",
+                "1119,702",
+                "998,702"
+            ],
+            "shape": "rectangle",
+            "id": 32,
+            "centroid": ","
+        },
+        {
+            "group": "preferences",
+            "name": "preference_fashion",
+            "type": "checkbox",
+            "dimensions": [
+                "1195,629",
+                "1279,629",
+                "1279,702",
+                "1195,702"
+            ],
+            "shape": "rectangle",
+            "id": 33,
+            "centroid": ","
+        },
+        {
+            "group": "preferences",
+            "name": "preference_gardening",
+            "type": "checkbox",
+            "dimensions": [
+                "1354,629",
+                "1458,629",
+                "1458,702",
+                "1354,702"
+            ],
+            "shape": "rectangle",
+            "id": 34,
+            "centroid": ","
+        },
+        {
+            "group": "preferences",
+            "name": "preference_history",
+            "type": "checkbox",
+            "dimensions": [
+                "1535,629",
+                "1611,629",
+                "1611,702",
+                "1535,702"
+            ],
+            "shape": "rectangle",
+            "id": 35,
+            "centroid": ","
+        },
+        {
+            "group": "preferences",
+            "name": "preference_other",
+            "type": "checkbox",
+            "dimensions": [
+                "1691,629",
+                "1753,629",
+                "1753,702",
+                "1691,702"
+            ],
+            "shape": "rectangle",
+            "id": 36,
+            "centroid": ","
+        },
+        {
+            "group": "occupation_company",
+            "name": "occupation_input",
+            "dimensions": [
+                "164,750",
+                "410,750",
+                "410,834",
+                "164,834"
+            ],
+            "shape": "rectangle",
+            "id": 37,
+            "centroid": ","
+        },
+        {
+            "group": "occupation_company",
+            "name": "company_input",
+            "type": "text",
+            "dimensions": [
+                "665,750",
+                "920,750",
+                "920,834",
+                "665,834"
+            ],
+            "shape": "rectangle",
+            "id": 38,
+            "centroid": ","
+        },
+        {
+            "group": "studies",
+            "name": "studies_caption",
+            "type": "text",
+            "dimensions": [
+                "996,744",
+                "1755,744",
+                "1755,759",
+                "996,759"
+            ],
+            "shape": "rectangle",
+            "id": 39,
+            "centroid": "1323,804"
+        },
+        {
+            "group": "studies",
+            "name": "university",
+            "type": "radioButton",
+            "dimensions": [
+                "999,765",
+                "1099,765",
+                "1099,841",
+                "999,841"
+            ],
+            "shape": "rectangle",
+            "id": 40,
+            "centroid": ","
+        },
+        {
+            "group": "studies",
+            "name": "other",
+            "type": "radioButton",
+            "dimensions": [
+                "1185,765",
+                "1253,765",
+                "1253,841",
+                "1185,841"
+            ],
+            "shape": "rectangle",
+            "id": 41,
+            "centroid": ","
+        },
+        {
+            "group": "studies",
+            "name": "secondary",
+            "type": "radioButton",
+            "dimensions": [
+                "1341,754",
+                "1448,754",
+                "1448,841",
+                "1341,841"
+            ],
+            "shape": "rectangle",
+            "id": 42,
+            "centroid": ","
+        },
+        {
+            "group": "studies",
+            "name": "phd",
+            "type": "radioButton",
+            "dimensions": [
+                "1537,754",
+                "1591,754",
+                "1591,841",
+                "1537,841"
+            ],
+            "shape": "rectangle",
+            "id": 43,
+            "centroid": ","
+        },
+        {
+            "group": "studies",
+            "name": "master",
+            "type": "radioButton",
+            "dimensions": [
+                "1679,754",
+                "1754,754",
+                "1754,841",
+                "1679,841"
+            ],
+            "shape": "rectangle",
+            "id": 44,
+            "centroid": ","
+        },
+        {
+            "group": "submit",
+            "name": "submit",
+            "type": "button",
+            "dimensions": [
+                "920,839",
+                "1000,839",
+                "1000,999",
+                "920,999"
+            ],
+            "shape": "rectangle",
+            "id": 45,
+            "centroid": ","
+        }
+    ]
+}

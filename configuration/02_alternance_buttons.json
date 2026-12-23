@@ -1,0 +1,67 @@
+{
+    "elements": [
+        {
+            "id": 1,
+            "group": "circle_target",
+            "name": "top_left",
+            "type": "button",
+            "shape": "circle",
+            "dimensions": ["17,185", "90,185", "90,288", "17,288"],
+            "centroid": "54,222"
+        },
+        {
+            "id": 2,
+            "group": "circle_target",
+            "name": "top_right",
+            "type": "button",
+            "shape": "circle",
+            "dimensions": ["1828,185", "1901,185", "1901,263", "1828,263"],
+            "centroid": "1865,222"
+        },
+        {
+            "id": 3,
+            "group": "circle_target",
+            "name": "medium_left",
+            "type": "button",
+            "shape": "circle",
+            "dimensions": ["17,567", "90,567", "90,640", "17,640"],
+            "centroid": "54,604"
+        },
+        {
+            "id": 4,
+            "group": "circle_target",
+            "name": "medium_right",
+            "type": "button",
+            "shape": "circle",
+            "dimensions": ["1828,561", "1901,561", "1901,640", "1828,640"],
+            "centroid": "1865,604"
+        },
+        {
+            "id": 5,
+            "group": "circle_target",
+            "name": "center",
+            "type": "button",
+            "shape": "circle",
+            "dimensions": ["923,567", "996,567", "996,640", "923,640"],
+            "centroid": "960,604"
+        },
+        {
+            "id": 6,
+            "group": "circle_target",
+            "name": "bottom_left",
+            "type": "button",
+            "shape": "circle",
+            "dimensions": ["17,939", "90,939", "90,1021", "17,1021"],
+            "centroid": "54,985"
+        },
+        {
+            "id": 7,
+            "group": "circle_target",
+            "name": "bottom_right",
+            "type": "button",
+            "shape": "circle",
+            "dimensions": ["1828,938", "1901,938", "1901,1021", "1828,1021"],
+            "centroid": "1865,985"
+        }
+    ]
+}

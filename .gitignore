@@ -1,0 +1,12 @@
+\.venv
+\postprocessed
+\results
+\venv
+\__pycache__
+\data
+\output
+06_ArrayUpload/
+anonymized_data/
+data/
+array/
+\paper_results
