@@ -3,7 +3,7 @@ Analyzing experimental data comparing the performance of professional eyetracker
 
 ## Authors
 Publication Name: Comparing Infrared and Webcam Eye Tracking for User Behavior Mining in Office Contexts
-Journal: WIP
+Journal: [Array](https://www.sciencedirect.com/journal/array)
 DOI: https://doi.org/10.5281/zenodo.25546649
 - [Manuel García-Romero](https://scholar.google.com/citations?hl=es&user=eu0urvcAAAAJ)-(https://orcid.org/0000-0003-2113-3497)
 - [Antonio Martínez-Rojas](https://scholar.google.com/citations?user=qhMxtwMAAAAJ&hl=es&oi=ao)-(https://orcid.org/0000-0002-2782-9893)
